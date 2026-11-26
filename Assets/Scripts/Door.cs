@@ -12,7 +12,8 @@ public class Door : MonoBehaviour
     [SerializeField] private RoomData room;
 
     [Header("상호작용")]
-    [SerializeField] private float interactiveDistance = 3.0f;
+    [Tooltip("문 표면에서 이 거리 안이면 F로 열 수 있다. 문 앞 벽 때문에 너무 가까이 못 갈 수 있어 넉넉히 잡는다.")]
+    [SerializeField] private float interactiveDistance = 6.0f;
     [SerializeField] private Key interactKey = Key.F;
 
     [Header("열리는 모습")]

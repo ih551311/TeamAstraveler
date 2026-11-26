@@ -1,7 +1,7 @@
 # TeamAstraveler 작업 규칙
 
 Unity 6 (6000.3.23f1, URP) 프로젝트. 사용자는 한국어를 쓰는 Unity 초보자다. 쉬운 말로 짧게 답한다.
-프로젝트 경로: `C:\TeamAstraveler\TeamAstraveler`
+프로젝트 경로: `C:\TeamAstraveler1\TeamAstraveler`
 
 ## 사용자와 일하는 규칙
 - 답은 **한국어, 짧게**. 마지막 줄에 `📍 현재 … · 다음 …` 한 줄로 상태를 적는다.
@@ -15,11 +15,11 @@ Unity 6 (6000.3.23f1, URP) 프로젝트. 사용자는 한국어를 쓰는 Unity 
 
 ## Unity 연결 (Unity CLI 방식, MCP 아님)
 `unity` 명령줄 도구(`C:\Users\ih551\AppData\Local\Unity\bin\unity.exe`)와 `com.unity.pipeline` 패키지로 켜 둔 에디터를 조종한다. 스킬 `unity:unity-cli`를 쓴다.
-항상 `--project-path C:\TeamAstraveler\TeamAstraveler`를 붙인다. (`unity recompile`은 `--caller`/`--skill` 옵션을 모르니 붙이지 않는다. `unity command ...`에는 붙인다.)
+항상 `--project-path C:\TeamAstraveler1\TeamAstraveler`를 붙인다. (`unity recompile`은 `--caller`/`--skill` 옵션을 모르니 붙이지 않는다. `unity command ...`에는 붙인다.)
 
 ```powershell
-unity status --until-ready --project-path C:\TeamAstraveler\TeamAstraveler        # 연결 확인 (ready여야 함)
-unity recompile --project-path C:\TeamAstraveler\TeamAstraveler 2>&1 | Where-Object { $_ -match 'error CS' }
+unity status --until-ready --project-path C:\TeamAstraveler1\TeamAstraveler        # 연결 확인 (ready여야 함)
+unity recompile --project-path C:\TeamAstraveler1\TeamAstraveler 2>&1 | Where-Object { $_ -match 'error CS' }
 unity command eval_file ... --file <절대경로>.cs                                     # C# 실행은 파일로. using 줄 없이 전체 이름(UnityEngine.X)으로 쓴다
 unity command capture_scene_view ... --save_path Temp/a.png                         # 저장 위치는 Assets 아래로 잡히니 보고 나서 지운다
 unity command editor.playmode start|stop ...
@@ -37,7 +37,7 @@ unity commands --grep <단어>                                                  
 - `unity pipeline upgrade` 안내가 뜨면 사용자에게 알리고 허락받은 뒤 실행한다.
 
 ## Git (Fork)
-- 현재 이 폴더는 git 저장소가 아니다(`.git` 없음). 저장소 만들기와 공개 범위(비공개)는 사용자가 확인한다.
+- 이 폴더가 git 저장소다(원격 github.com/ih551311/TeamAstraveler). 커밋은 기능 단위로 하고, 푸시는 사용자가 말할 때만 한다.
 - Claude는 Fork가 가진 git.exe로 조작한다: `Get-ChildItem "$env:LOCALAPPDATA\Fork" -Recurse -Filter git.exe`로 찾는다.
 - 커밋은 파일을 지정해서 `git add`. **`.meta` 파일을 같이 커밋**한다. `.gitignore`에서 Library, Temp, Obj, Build, Logs, UserSettings는 제외한다.
 - 여러 줄 메시지는 `@'...'@` here-string으로 넘긴다(닫는 `'@`는 줄 맨 앞).
