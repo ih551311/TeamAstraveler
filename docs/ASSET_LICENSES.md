@@ -7,6 +7,7 @@
 | Pretendard 1.3.9 (한글 글꼴) | `Assets/Fonts/Pretendard` | https://github.com/orioncactus/pretendard | SIL Open Font License 1.1 | 가능 | 2026-11-27 |
 | 깍두기 도면체 1.003 (게임 기본 글꼴) | `Assets/Fonts/Kkakdugi` | https://github.com/dynamic-potato/kkakdugi-drafting | SIL Open Font License 1.1 | 가능 | 2026-11-27 |
 | Lunar Landscape 3D | `Assets/Lunar Landscape 3D` | Unity Asset Store, Evgenii Nikolskii (Highground Software), 무료 | Standard Unity Asset Store EULA | 가능(게임에 포함해 배포 가능, 에셋 자체를 따로 재배포는 불가) | 2026-11-27 |
+| Fantasy Weapons & Tools Pack FREE (강철 검 사용) | `Assets/VoxelNest` | Unity Asset Store, VoxelNest (구매일 2026-11-27) | Standard Unity Asset Store EULA | 가능(게임에 포함해 배포 가능, 에셋 자체를 따로 재배포는 불가) | 2026-11-27 |
 | Fantasy Spider (Black Widow, Sand Spider) | `Assets/Spiders` | Unity Asset Store, Dante's anvil (구매일 2026-11-27) | Standard Unity Asset Store EULA | 가능(게임에 포함해 배포 가능, 에셋 자체를 따로 재배포는 불가) | 2026-11-27 |
 
 - Pretendard는 글꼴만 따로 파는 것이 아니면 게임에 넣어 배포해도 된다. 라이선스 파일은 `Assets/Fonts/Pretendard/LICENSE.txt`에 있다.

@@ -16,26 +16,37 @@ public class BattleProjectile : MonoBehaviour
 
     public static void Spawn(Vector3 position, Vector3 direction, float speed, int damage, Color color, Transform owner)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = "PlasmaBolt";
-        go.transform.position = position;
-        go.transform.rotation = Quaternion.LookRotation(direction);
-        go.transform.localScale = new Vector3(0.3f, 0.3f, 1.6f);
+        // 복셀 모양 탄 프리팹(Resources/Battle/PlasmaBolt)이 있으면 그것을 쓰고, 없으면 길쭉한 네모를 쓴다
+        GameObject prefab = Resources.Load<GameObject>("Battle/PlasmaBolt");
+        GameObject go;
 
-        Collider col = go.GetComponent<Collider>();
-        if (col != null) Destroy(col);
-
-        Material mat = Resources.Load<Material>("Battle/Spark");
-        MeshRenderer renderer = go.GetComponent<MeshRenderer>();
-        if (mat != null)
+        if (prefab != null)
         {
-            renderer.sharedMaterial = mat;
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            block.SetColor("_EmissionColor", color * 4f);
-            renderer.SetPropertyBlock(block);
+            go = Instantiate(prefab, position, Quaternion.LookRotation(direction));
+            go.name = "PlasmaBolt";
         }
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        else
+        {
+            go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "PlasmaBolt";
+            go.transform.position = position;
+            go.transform.rotation = Quaternion.LookRotation(direction);
+            go.transform.localScale = new Vector3(0.3f, 0.3f, 1.6f);
+
+            Material mat = Resources.Load<Material>("Battle/Spark");
+            MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+            if (mat != null)
+            {
+                renderer.sharedMaterial = mat;
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", color);
+                block.SetColor("_EmissionColor", color * 4f);
+                renderer.SetPropertyBlock(block);
+            }
+        }
+
+        foreach (Collider col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         BattleProjectile p = go.AddComponent<BattleProjectile>();
         p.velocity = direction.normalized * speed;
