@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 public class MonitorMenu : MonoBehaviour
 {
     [Header("설정")]
-    [SerializeField] private string battleSceneName = "BattleScene";
+    [SerializeField] private string battleSceneName = "LunarBattleScene";
     [SerializeField] private float interactiveDistance = 12f;
     [SerializeField] private Key interactKey = Key.F;
 

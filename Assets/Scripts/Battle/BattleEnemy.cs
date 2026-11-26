@@ -24,6 +24,9 @@ public class BattleEnemy : MonoBehaviour
     [Header("모습")]
     [Tooltip("맞았을 때 커졌다 돌아오는 대상 (비우면 자기 자신)")]
     [SerializeField] private Transform visual;
+    [Tooltip("걷기, 공격, 맞기, 죽기 애니메이션 (없어도 된다). 파라미터: Speed, Attack, Hit, Dead")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private float deathLingerTime = 1.6f;
 
     public static event Action<BattleEnemy> Died;
     public static int AliveCount { get; private set; }
@@ -58,6 +61,7 @@ public class BattleEnemy : MonoBehaviour
 
         hp -= amount;
         hitFlashTimer = 0.12f;
+        if (animator != null && hp > 0) animator.SetTrigger("Hit");
 
         Vector3 away = transform.position - hitFrom;
         away.y = 0f;
@@ -74,7 +78,21 @@ public class BattleEnemy : MonoBehaviour
             KeyDrop.Spawn(transform.position + Vector3.up * 1.5f, dropItemId, dropAmount);
 
         Died?.Invoke(this);
-        Destroy(gameObject);
+
+        // 죽는 애니메이션을 잠깐 보여 주고 사라진다. 그동안은 움직이지도 맞지도 않는다.
+        if (animator != null)
+        {
+            animator.SetBool("Dead", true);
+            foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            rb.isKinematic = true;
+            visual.localScale = visualBaseScale;
+            enabled = false;
+            Destroy(gameObject, deathLingerTime);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void Update()
@@ -139,10 +157,12 @@ public class BattleEnemy : MonoBehaviour
             if (Time.time >= lastAttackTime + attackCooldown && BattlePlayer.Instance != null)
             {
                 lastAttackTime = Time.time;
+                if (animator != null) animator.SetTrigger("Attack");
                 BattlePlayer.Instance.TakeDamage(damage);
             }
         }
 
         rb.linearVelocity = velocity;
+        if (animator != null) animator.SetFloat("Speed", new Vector2(velocity.x, velocity.z).magnitude, 0.1f, Time.fixedDeltaTime);
     }
 }

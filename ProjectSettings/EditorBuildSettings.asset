@@ -9,11 +9,11 @@ EditorBuildSettings:
     path: Assets/Scenes/TestScene.unity
     guid: 85fa4bb8deef51a429a3ce945ccd0f5c
   - enabled: 1
-    path: Assets/Scenes/BattleScene.unity
-    guid: d613c2a0765e179499b71c23e0deaeee
-  - enabled: 1
     path: Assets/Scenes/LunarBattleScene.unity
     guid: 5d8bb71620ab8974aaff4ebc49504619
+  - enabled: 1
+    path: Assets/Scenes/TetherScene.unity
+    guid: 2f88b07dbcc3bb34cb4514e967fa7e6e
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

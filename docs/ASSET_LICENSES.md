@@ -7,8 +7,7 @@
 | Pretendard 1.3.9 (한글 글꼴) | `Assets/Fonts/Pretendard` | https://github.com/orioncactus/pretendard | SIL Open Font License 1.1 | 가능 | 2026-11-27 |
 | 깍두기 도면체 1.003 (게임 기본 글꼴) | `Assets/Fonts/Kkakdugi` | https://github.com/dynamic-potato/kkakdugi-drafting | SIL Open Font License 1.1 | 가능 | 2026-11-27 |
 | Lunar Landscape 3D | `Assets/Lunar Landscape 3D` | Unity Asset Store, Evgenii Nikolskii (Highground Software), 무료 | Standard Unity Asset Store EULA | 가능(게임에 포함해 배포 가능, 에셋 자체를 따로 재배포는 불가) | 2026-11-27 |
-| 몬스터 모델 Monster_1, Monster_2 | `Assets/Monsters` | 사용자(팀)가 MagicaVoxel로 직접 제작 | 팀 자체 제작 | 가능 | 2026-11-27 |
+| Fantasy Spider (Black Widow, Sand Spider) | `Assets/Spiders` | Unity Asset Store, Dante's anvil (구매일 2026-11-27) | Standard Unity Asset Store EULA | 가능(게임에 포함해 배포 가능, 에셋 자체를 따로 재배포는 불가) | 2026-11-27 |
 
 - Pretendard는 글꼴만 따로 파는 것이 아니면 게임에 넣어 배포해도 된다. 라이선스 파일은 `Assets/Fonts/Pretendard/LICENSE.txt`에 있다.
 - Lunar Landscape 3D는 Asset Store 무료 에셋이고 Standard EULA를 따른다. 원본 파일을 그대로 다른 사람에게 나눠 주면 안 되니, 저장소를 공개로 바꾸기 전에 다시 확인한다.
-- 몬스터 모델이 팀 자체 제작이 맞는지는 사용자가 확인해 준다(바꿔야 하면 알려 주세요).
