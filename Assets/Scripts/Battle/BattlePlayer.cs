@@ -65,6 +65,8 @@ public class BattlePlayer : MonoBehaviour
     [SerializeField] private float aimHoldTime = 0.5f;
 
     private Rigidbody rb;
+    private Animator animator;
+    private bool hasSlash1, hasSlash2, hasAim;
     private float aimUntil = -1f;
 
     private int currentIndex;
@@ -78,6 +80,16 @@ public class BattlePlayer : MonoBehaviour
         Instance = this;
         Hp = maxHp;
         rb = GetComponent<Rigidbody>();
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            foreach (AnimatorControllerParameter p in animator.parameters)
+            {
+                if (p.name == "Slash1") hasSlash1 = true;
+                else if (p.name == "Slash2") hasSlash2 = true;
+                else if (p.name == "Aim") hasAim = true;
+            }
+        }
     }
 
     // 총을 쏘는 동안은 뒤로 걸어도 몸이 돌아서지 않고 카메라가 보는 앞쪽을 계속 본다
@@ -107,6 +119,10 @@ public class BattlePlayer : MonoBehaviour
     private void Update()
     {
         if (IsDead) return;
+
+        // 총을 쏘는 동안은 팔을 앞으로 뻗은 조준 자세를 유지한다
+        if (animator != null && hasAim)
+            animator.SetBool("Aim", CurrentWeapon != null && CurrentWeapon.ranged && Time.time <= aimUntil);
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard[Key.Q].wasPressedThisFrame && weapons != null && weapons.Length > 1)
@@ -195,6 +211,13 @@ public class BattlePlayer : MonoBehaviour
     private IEnumerator SwingRoutine(Weapon weapon)
     {
         swingDirection = -swingDirection;   // 휘두를 때마다 좌우 번갈아
+
+        // 몸도 같이 휘두른다 (좌우 번갈아 다른 동작)
+        if (animator != null)
+        {
+            if (swingDirection > 0f && hasSlash1) animator.SetTrigger("Slash1");
+            else if (swingDirection <= 0f && hasSlash2) animator.SetTrigger("Slash2");
+        }
         if (weapon.trail != null) { weapon.trail.Clear(); weapon.trail.emitting = true; }
 
         bool hitDone = false;
