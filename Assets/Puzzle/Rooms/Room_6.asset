@@ -17,4 +17,4 @@ MonoBehaviour:
   fragment: "\uC870\uAC016"
   order: 5
   requiredItemId: KEY_001
-  requiredCount: 0
+  requiredCount: 3

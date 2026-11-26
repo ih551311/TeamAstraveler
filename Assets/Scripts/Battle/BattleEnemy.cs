@@ -1,0 +1,148 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// 전투 씬의 적. 플레이어를 보면 쫓아와서 때린다. 죽으면 열쇠 조각을 떨어뜨린다.
+/// 적 종류는 프리팹마다 숫자(체력, 속도, 공격력, 드롭)만 다르게 둔다.
+/// </summary>
+[RequireComponent(typeof(Rigidbody))]
+public class BattleEnemy : MonoBehaviour
+{
+    [Header("능력")]
+    public int maxHp = 3;
+    public float moveSpeed = 6f;
+    public float detectRange = 45f;
+    [Tooltip("이 거리 안이면 멈추고 공격한다")]
+    public float attackRange = 4.5f;
+    public float damage = 8f;
+    public float attackCooldown = 1f;
+
+    [Header("드롭")]
+    public string dropItemId = "KEY_001";
+    public int dropAmount = 1;
+
+    [Header("모습")]
+    [Tooltip("맞았을 때 커졌다 돌아오는 대상 (비우면 자기 자신)")]
+    [SerializeField] private Transform visual;
+
+    public static event Action<BattleEnemy> Died;
+    public static int AliveCount { get; private set; }
+
+    private int hp;
+    private Rigidbody rb;
+    private Transform player;
+    private float lastAttackTime = -999f;
+    private float knockTimer;
+    private Vector3 knockVelocity;
+    private float hitFlashTimer;
+    private Vector3 visualBaseScale = Vector3.one;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        rb.constraints = RigidbodyConstraints.FreezeRotation;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+
+        if (visual == null) visual = transform;
+        visualBaseScale = visual.localScale;
+        hp = maxHp;
+    }
+
+    private void OnEnable() { AliveCount++; }
+    private void OnDisable() { AliveCount = Mathf.Max(0, AliveCount - 1); }
+
+    public void TakeDamage(int amount, Vector3 hitFrom)
+    {
+        if (hp <= 0) return;
+
+        hp -= amount;
+        hitFlashTimer = 0.12f;
+
+        Vector3 away = transform.position - hitFrom;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.001f) away = -transform.forward;
+        knockVelocity = away.normalized * 14f;
+        knockTimer = 0.15f;
+
+        if (hp <= 0) Die();
+    }
+
+    private void Die()
+    {
+        if (!string.IsNullOrEmpty(dropItemId) && dropAmount > 0)
+            KeyDrop.Spawn(transform.position + Vector3.up * 1.5f, dropItemId, dropAmount);
+
+        Died?.Invoke(this);
+        Destroy(gameObject);
+    }
+
+    private void Update()
+    {
+        // 맞은 순간 잠깐 커졌다가 돌아온다
+        if (hitFlashTimer > 0f)
+        {
+            hitFlashTimer -= Time.deltaTime;
+            visual.localScale = visualBaseScale * 1.15f;
+        }
+        else
+        {
+            visual.localScale = visualBaseScale;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (player == null)
+        {
+            GameObject p = GameObject.FindWithTag("Player");
+            if (p != null) player = p.transform;
+            return;
+        }
+
+        Vector3 velocity = rb.linearVelocity;
+
+        if (knockTimer > 0f)
+        {
+            knockTimer -= Time.fixedDeltaTime;
+            velocity.x = knockVelocity.x;
+            velocity.z = knockVelocity.z;
+            rb.linearVelocity = velocity;
+            return;
+        }
+
+        Vector3 toPlayer = player.position - transform.position;
+        toPlayer.y = 0f;
+        float distance = toPlayer.magnitude;
+
+        if (distance > detectRange || distance < 0.01f)
+        {
+            velocity.x = 0f;
+            velocity.z = 0f;
+            rb.linearVelocity = velocity;
+            return;
+        }
+
+        Vector3 dir = toPlayer / distance;
+        rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.LookRotation(dir), 10f * Time.fixedDeltaTime));
+
+        if (distance > attackRange)
+        {
+            velocity.x = dir.x * moveSpeed;
+            velocity.z = dir.z * moveSpeed;
+        }
+        else
+        {
+            velocity.x = 0f;
+            velocity.z = 0f;
+
+            if (Time.time >= lastAttackTime + attackCooldown && BattlePlayer.Instance != null)
+            {
+                lastAttackTime = Time.time;
+                BattlePlayer.Instance.TakeDamage(damage);
+            }
+        }
+
+        rb.linearVelocity = velocity;
+    }
+}
