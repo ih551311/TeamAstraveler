@@ -107,6 +107,13 @@ public class BattleManager : MonoBehaviour
             BattlePlayer.Instance.WeaponChanged += RefreshHud;
         }
 
+        BattleOxygen oxygen = FindFirstObjectByType<BattleOxygen>();
+        if (oxygen != null)
+        {
+            oxygen.Low += () => ShowNotice("산소가 부족해요! 출구로 돌아가 충전하세요", 3.5f);
+            oxygen.Empty += () => ShowNotice("산소가 바닥났어요! 체력이 닳고 있어요", 4f);
+        }
+
         if (deathPanel != null) deathPanel.SetActive(false);
         if (noticeText != null) noticeText.gameObject.SetActive(false);
         if (promptText != null) promptText.gameObject.SetActive(false);
@@ -218,12 +225,12 @@ public class BattleManager : MonoBehaviour
         SceneManager.LoadScene(returnSceneName);
     }
 
-    private void ShowNotice(string text)
+    private void ShowNotice(string text, float seconds = 1.6f)
     {
         if (noticeText == null) return;
         noticeText.text = text;
         noticeText.gameObject.SetActive(true);
-        noticeTimer = 1.6f;
+        noticeTimer = seconds;
     }
 
     // ===================== 화면 =====================

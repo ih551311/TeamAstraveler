@@ -2755,7 +2755,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 601386374}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cec2d9c07c74abf43b5974892620ee84, type: 3}
   m_Name: 
@@ -4973,17 +4973,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1298041392}
   m_CullTransparentMesh: 1
---- !u!114 &1404274279 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 994573064436024812, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
-  m_PrefabInstance: {fileID: 3230956139217807207}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!1 &1426566875
 GameObject:
   m_ObjectHideFlags: 0
@@ -6272,7 +6261,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSliderUpdate
   hpSlider: {fileID: 101526104}
-  radiationSlider: {fileID: 1404274279}
+  radiationSlider: {fileID: 0}
   oxygenSlider: {fileID: 2119977116}
 --- !u!4 &1782767081
 Transform:

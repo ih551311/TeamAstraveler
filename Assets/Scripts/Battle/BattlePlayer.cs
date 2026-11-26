@@ -271,7 +271,18 @@ public class BattlePlayer : MonoBehaviour
         if (Time.time < lastHitTime + invincibleTime) return;
 
         lastHitTime = Time.time;
+        ApplyDamage(amount);
+    }
 
+    // 산소 부족처럼 천천히 닳는 체력. 맞았을 때의 무적 시간과 상관없이 깎인다.
+    public void DrainHealth(float amount)
+    {
+        if (IsDead) return;
+        ApplyDamage(amount);
+    }
+
+    private void ApplyDamage(float amount)
+    {
         if (PlayerStatus.Instance != null) PlayerStatus.Instance.ModifyHealth(-amount);
         else localHp = Mathf.Max(0f, localHp - amount);
 
