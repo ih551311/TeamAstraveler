@@ -1,42 +1,73 @@
 using System;
+using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 /// <summary>
-/// 전투 씬의 플레이어. 마우스 왼쪽 클릭으로 앞의 적을 베고, 체력이 0이 되면 쓰러진다.
+/// 전투 씬의 플레이어. 좌클릭으로 무기를 휘두르고, Q로 무기를 바꾼다. 체력이 0이 되면 쓰러진다.
 /// 이동과 카메라는 기존 GravityPlayerController, ThirdPersonCamera가 맡는다.
 /// </summary>
 public class BattlePlayer : MonoBehaviour
 {
+    [Serializable]
+    public class Weapon
+    {
+        public string displayName = "무기";
+        [Tooltip("손에 쥐여 보일 모델 (WeaponMount 아래에 둔다)")]
+        public Transform model;
+        [Tooltip("휘두를 때 빛 궤적이 남는 끝 위치 (모델 자식)")]
+        public TrailRenderer trail;
+        public float range = 7f;
+        [Tooltip("앞쪽 이 각도 안의 적만 맞는다 (전체 각도)")]
+        public float angle = 150f;
+        public int damage = 1;
+        public float cooldown = 0.4f;
+        public float swingTime = 0.22f;
+        public Color sparkColor = new Color(0.3f, 0.9f, 1f);
+    }
+
     public static BattlePlayer Instance { get; private set; }
 
     [Header("체력")]
     [SerializeField] private float maxHp = 100f;
     [SerializeField] private float invincibleTime = 0.4f;
 
-    [Header("공격")]
-    [SerializeField] private float attackRange = 7f;
-    [Tooltip("앞쪽 이 각도 안의 적만 맞는다 (전체 각도)")]
-    [SerializeField] private float attackAngle = 150f;
-    [SerializeField] private int attackDamage = 1;
-    [SerializeField] private float attackCooldown = 0.4f;
+    [Header("무기")]
+    [SerializeField] private Weapon[] weapons;
+    [Tooltip("무기가 따라다닐 오른손 뼈 (Right_Hand-Global)")]
+    [SerializeField] private Transform handBone;
+    [Tooltip("무기를 담아 둔 빈 오브젝트. 손을 따라다닌다")]
+    [SerializeField] private Transform weaponMount;
+    [Tooltip("손 기준으로 무기를 얼마나 돌려 쥘지 (도)")]
+    [SerializeField] private Vector3 holdEuler = new Vector3(0f, 0f, 0f);
+    [SerializeField] private Vector3 holdOffset = new Vector3(0.3f, 0f, 0.8f);
+    [SerializeField] private float swingArc = 130f;
 
     public float Hp { get; private set; }
     public float MaxHp => maxHp;
     public bool IsDead { get; private set; }
+    public Weapon CurrentWeapon => (weapons != null && weapons.Length > 0) ? weapons[currentIndex] : null;
 
     public event Action Changed;
     public event Action Died;
-    public event Action Attacked;
+    public event Action WeaponChanged;
 
+    private int currentIndex;
     private float lastAttackTime = -999f;
     private float lastHitTime = -999f;
+    private float swingProgress = -1f;   // -1이면 휘두르지 않는 중, 0~1이면 휘두르는 중
+    private float swingDirection = 1f;
 
     private void Awake()
     {
         Instance = this;
         Hp = maxHp;
+    }
+
+    private void Start()
+    {
+        SelectWeapon(0);
     }
 
     private void OnDestroy()
@@ -48,34 +79,102 @@ public class BattlePlayer : MonoBehaviour
     {
         if (IsDead) return;
 
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard[Key.Q].wasPressedThisFrame && weapons != null && weapons.Length > 1)
+            SelectWeapon((currentIndex + 1) % weapons.Length);
+
         Mouse mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
-        if (Time.time < lastAttackTime + attackCooldown) return;
+
+        Weapon weapon = CurrentWeapon;
+        if (weapon == null || Time.time < lastAttackTime + weapon.cooldown) return;
 
         lastAttackTime = Time.time;
-        Attack();
+        StartCoroutine(SwingRoutine(weapon));
     }
 
-    private void Attack()
+    // 무기를 손에 붙여 둔다. 손은 애니메이션이 움직이므로 매 프레임 끝에 따라간다.
+    private void LateUpdate()
     {
-        Attacked?.Invoke();
+        if (weaponMount == null || handBone == null) return;
 
+        float swingAngle = 0f;
+        if (swingProgress >= 0f)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, swingProgress);
+            swingAngle = Mathf.Lerp(swingArc * 0.5f, -swingArc * 0.5f, t) * swingDirection;
+        }
+
+        Quaternion facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, Vector3.up), Vector3.up);
+        Quaternion swing = Quaternion.AngleAxis(swingAngle, Vector3.up);
+
+        weaponMount.rotation = swing * facing * Quaternion.Euler(holdEuler);
+        weaponMount.position = handBone.position + swing * (facing * holdOffset);
+    }
+
+    // ===================== 무기 =====================
+
+    private void SelectWeapon(int index)
+    {
+        if (weapons == null || weapons.Length == 0) return;
+
+        currentIndex = index;
+        for (int i = 0; i < weapons.Length; i++)
+        {
+            if (weapons[i].model != null) weapons[i].model.gameObject.SetActive(i == index);
+            if (weapons[i].trail != null) weapons[i].trail.emitting = false;
+        }
+        WeaponChanged?.Invoke();
+    }
+
+    private IEnumerator SwingRoutine(Weapon weapon)
+    {
+        swingDirection = -swingDirection;   // 휘두를 때마다 좌우 번갈아
+        if (weapon.trail != null) { weapon.trail.Clear(); weapon.trail.emitting = true; }
+
+        bool hitDone = false;
+        float t = 0f;
+
+        while (t < weapon.swingTime)
+        {
+            t += Time.deltaTime;
+            swingProgress = Mathf.Clamp01(t / weapon.swingTime);
+
+            // 휘두르는 중간쯤에 실제로 맞는다
+            if (!hitDone && swingProgress >= 0.4f)
+            {
+                hitDone = true;
+                DealDamage(weapon);
+            }
+            yield return null;
+        }
+
+        swingProgress = -1f;
+        if (weapon.trail != null) weapon.trail.emitting = false;
+    }
+
+    private void DealDamage(Weapon weapon)
+    {
         Vector3 center = transform.position + Vector3.up * 2f;
-        Collider[] hits = Physics.OverlapSphere(center, attackRange, ~0, QueryTriggerInteraction.Ignore);
+        Collider[] hits = Physics.OverlapSphere(center, weapon.range, ~0, QueryTriggerInteraction.Ignore);
+        var already = new System.Collections.Generic.HashSet<BattleEnemy>();
 
         foreach (Collider hit in hits)
         {
             BattleEnemy enemy = hit.GetComponentInParent<BattleEnemy>();
-            if (enemy == null) continue;
+            if (enemy == null || !already.Add(enemy)) continue;
 
             Vector3 to = enemy.transform.position - transform.position;
             to.y = 0f;
-            if (to.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, to) > attackAngle * 0.5f) continue;
+            if (to.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, to) > weapon.angle * 0.5f) continue;
 
-            enemy.TakeDamage(attackDamage, transform.position);
+            enemy.TakeDamage(weapon.damage, transform.position);
+            HitSpark.Spawn(hit.ClosestPoint(center), weapon.sparkColor);
         }
     }
+
+    // ===================== 체력 =====================
 
     public void TakeDamage(float amount)
     {
@@ -95,7 +194,9 @@ public class BattlePlayer : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
+        Weapon w = CurrentWeapon;
+        if (w == null) return;
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position + Vector3.up * 2f, attackRange);
+        Gizmos.DrawWireSphere(transform.position + Vector3.up * 2f, w.range);
     }
 }

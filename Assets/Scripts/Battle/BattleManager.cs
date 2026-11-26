@@ -39,6 +39,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI hpText;
     [SerializeField] private TextMeshProUGUI keyText;
     [SerializeField] private TextMeshProUGUI killText;
+    [SerializeField] private TextMeshProUGUI weaponText;
     [SerializeField] private TextMeshProUGUI promptText;
     [SerializeField] private TextMeshProUGUI noticeText;
     [SerializeField] private GameObject deathPanel;
@@ -101,6 +102,7 @@ public class BattleManager : MonoBehaviour
         {
             BattlePlayer.Instance.Changed += RefreshHud;
             BattlePlayer.Instance.Died += OnPlayerDied;
+            BattlePlayer.Instance.WeaponChanged += RefreshHud;
         }
 
         if (deathPanel != null) deathPanel.SetActive(false);
@@ -241,5 +243,8 @@ public class BattleManager : MonoBehaviour
         }
 
         if (killText != null) killText.text = "처치 " + kills;
+
+        if (weaponText != null && player != null && player.CurrentWeapon != null)
+            weaponText.text = "무기  " + player.CurrentWeapon.displayName + "   (Q 바꾸기)";
     }
 }
