@@ -4171,7 +4171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ace73292fa492a4d8390fb2d68c0c79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonitorMenu
-  battleSceneName: BattleScene
+  battleSceneName: LunarBattleScene
   interactiveDistance: 12
   interactKey: 20
   promptObject: {fileID: 51287855}

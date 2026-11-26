@@ -23,6 +23,8 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private int enemiesPerCamp = 3;
     [SerializeField] private float campRadius = 14f;
     [SerializeField] private float arenaHalfSize = 130f;
+    [Tooltip("전투장의 가운데 위치 (지형 맵은 모서리가 기준이라 가운데를 적어 준다)")]
+    [SerializeField] private Vector3 arenaCenter = Vector3.zero;
     [Tooltip("플레이어 시작 위치에서 이 거리 안에는 적을 놓지 않는다")]
     [SerializeField] private float safeRadius = 55f;
     [SerializeField] private int maxAlive = 14;
@@ -154,23 +156,36 @@ public class BattleManager : MonoBehaviour
     {
         float limit = arenaHalfSize - 12f;
 
-        for (int tries = 0; tries < 30; tries++)
+        for (int tries = 0; tries < 40; tries++)
         {
-            Vector3 pos = new Vector3(Random.Range(-limit, limit), 0f, Random.Range(-limit, limit));
-            Vector3 flat = pos - from;
-            flat.y = 0f;
+            float x = arenaCenter.x + Random.Range(-limit, limit);
+            float z = arenaCenter.z + Random.Range(-limit, limit);
+
+            Vector3 flat = new Vector3(x - from.x, 0f, z - from.z);
             if (flat.magnitude < minDistance) continue;
-            // 바닥에 닿지 않게 높이 띄워서, 기둥 같은 것이 있는 자리만 피한다
-            if (Physics.CheckSphere(pos + Vector3.up * 9f, 6f, ~0, QueryTriggerInteraction.Ignore)) continue;
-            return pos;
+
+            // 하늘에서 아래로 쏴서 땅 높이를 찾는다 (언덕이 있는 맵도 된다)
+            Vector3 top = new Vector3(x, arenaCenter.y + 600f, z);
+            if (!Physics.Raycast(top, Vector3.down, out RaycastHit hit, 1200f, ~0, QueryTriggerInteraction.Ignore)) continue;
+            if (hit.normal.y < 0.8f) continue;                 // 너무 가파른 곳은 피한다
+            if (hit.collider.GetComponentInParent<BattleEnemy>() != null) continue;
+
+            // 바위나 기둥 안쪽은 피한다
+            if (Physics.CheckSphere(hit.point + Vector3.up * 9f, 6f, ~0, QueryTriggerInteraction.Ignore)) continue;
+            return hit.point;
         }
 
-        return new Vector3(limit * 0.5f, 0f, limit * 0.5f);
+        return arenaCenter;
     }
 
     private void SpawnOne(Vector3 position)
     {
         GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+
+        // 땅 위에 놓는다 (무리 주변 위치는 높이가 다를 수 있다)
+        if (Physics.Raycast(new Vector3(position.x, position.y + 300f, position.z), Vector3.down, out RaycastHit hit, 700f, ~0, QueryTriggerInteraction.Ignore))
+            position = hit.point;
+
         Instantiate(prefab, position + Vector3.up * 1f, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
     }
 
