@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07d2559ecc1a88847be98d2a6780039d, type: 3}
   m_Name: ItemDatabase
   m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemDatabase
-  items: []
+  items:
+  - {fileID: 11400000, guid: 7e466677ed18f4540bd312abdb5bffe2, type: 2}
