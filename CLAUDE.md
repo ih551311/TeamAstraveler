@@ -42,6 +42,7 @@ unity commands --grep <단어>                                                  
 - 커밋은 파일을 지정해서 `git add`. **`.meta` 파일을 같이 커밋**한다. `.gitignore`에서 Library, Temp, Obj, Build, Logs, UserSettings는 제외한다.
 - 여러 줄 메시지는 `@'...'@` here-string으로 넘긴다(닫는 `'@`는 줄 맨 앞).
 - 기능을 하나 끝낼 때마다 커밋한다.
+- 사용자가 직접 추가한 에셋(`git status`에 새 파일로 보이는 것)은 말하지 않아도 알아서 커밋한다. 용량이 아주 크거나(수백 MB) 라이선스가 걱정되면 그때만 먼저 알린다.
 
 ## 구조 습관
 - `Assets/Scripts/<영역>/`, `Assets/Editor/`(굽기 도구), `Assets/Resources/`(코드에서 부르는 프리팹).
