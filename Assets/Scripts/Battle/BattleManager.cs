@@ -40,6 +40,8 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI keyText;
     [SerializeField] private TextMeshProUGUI killText;
     [SerializeField] private TextMeshProUGUI weaponText;
+    [Tooltip("총을 들었을 때만 보이는 조준점")]
+    [SerializeField] private GameObject crosshair;
     [SerializeField] private TextMeshProUGUI promptText;
     [SerializeField] private TextMeshProUGUI noticeText;
     [SerializeField] private GameObject deathPanel;
@@ -246,5 +248,8 @@ public class BattleManager : MonoBehaviour
 
         if (weaponText != null && player != null && player.CurrentWeapon != null)
             weaponText.text = "무기  " + player.CurrentWeapon.displayName + "   (Q 바꾸기)";
+
+        if (crosshair != null)
+            crosshair.SetActive(player != null && player.CurrentWeapon != null && player.CurrentWeapon.ranged);
     }
 }

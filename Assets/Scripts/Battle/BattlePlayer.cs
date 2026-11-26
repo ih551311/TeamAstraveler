@@ -25,6 +25,13 @@ public class BattlePlayer : MonoBehaviour
         public float cooldown = 0.4f;
         public float swingTime = 0.22f;
         public Color sparkColor = new Color(0.3f, 0.9f, 1f);
+
+        [Header("총 (원거리)")]
+        [Tooltip("켜면 휘두르지 않고 탄을 쏜다. 누르고 있으면 계속 쏜다")]
+        public bool ranged;
+        [Tooltip("탄이 나가는 위치 (모델 끝)")]
+        public Transform muzzle;
+        public float projectileSpeed = 90f;
     }
 
     public static BattlePlayer Instance { get; private set; }
@@ -84,14 +91,48 @@ public class BattlePlayer : MonoBehaviour
             SelectWeapon((currentIndex + 1) % weapons.Length);
 
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
-
         Weapon weapon = CurrentWeapon;
-        if (weapon == null || Time.time < lastAttackTime + weapon.cooldown) return;
+        if (mouse == null || weapon == null) return;
+
+        // 칼은 클릭할 때마다, 총은 누르고 있는 동안 계속
+        bool pressed = weapon.ranged ? mouse.leftButton.isPressed : mouse.leftButton.wasPressedThisFrame;
+        if (!pressed) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+        if (Time.time < lastAttackTime + weapon.cooldown) return;
 
         lastAttackTime = Time.time;
-        StartCoroutine(SwingRoutine(weapon));
+
+        if (weapon.ranged) Fire(weapon);
+        else StartCoroutine(SwingRoutine(weapon));
+    }
+
+    // 카메라 가운데(조준점)가 가리키는 곳으로 탄을 쏜다
+    private void Fire(Weapon weapon)
+    {
+        Camera cam = Camera.main;
+        Vector3 origin = weapon.muzzle != null ? weapon.muzzle.position : transform.position + Vector3.up * 3f;
+        Vector3 target = origin + transform.forward * 100f;
+
+        if (cam != null)
+        {
+            Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            target = ray.origin + ray.direction * 300f;
+
+            // 조준선이 닿는 가장 가까운 곳 (자기 자신은 건너뛴다)
+            float best = float.MaxValue;
+            foreach (RaycastHit hit in Physics.RaycastAll(ray, 300f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.transform.IsChildOf(transform)) continue;
+                if (hit.distance < best) { best = hit.distance; target = hit.point; }
+            }
+
+            // 캐릭터가 조준 방향을 보게 한다
+            Vector3 flat = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);
+            if (flat.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+        }
+
+        Vector3 dir = (target - origin).normalized;
+        BattleProjectile.Spawn(origin, dir, weapon.projectileSpeed, weapon.damage, weapon.sparkColor, transform);
     }
 
     // 무기를 손에 붙여 둔다. 손은 애니메이션이 움직이므로 매 프레임 끝에 따라간다.
