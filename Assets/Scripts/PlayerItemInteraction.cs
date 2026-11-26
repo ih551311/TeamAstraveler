@@ -8,7 +8,6 @@ public class PlayerItemInteraction : MonoBehaviour
 
     [Header("아이템 효과 스크립트")]
     [SerializeField] private PlayerOxygen oxygen;
-    [SerializeField] private PlayerImmunityBoost immunity;
 
     [Header("줍기와 충돌 방지")]
     [SerializeField] private float detectionRadius = 2f;      // PlayerPickup의 detectionRadius와 같은 값으로 맞출 것
@@ -18,7 +17,6 @@ public class PlayerItemInteraction : MonoBehaviour
     private void Awake()
     {
         if (oxygen == null) oxygen = GetComponent<PlayerOxygen>();
-        if (immunity == null) immunity = GetComponent<PlayerImmunityBoost>();
     }
 
     // 핫바에서 선택 슬롯이 바뀔 때 호출해 준다 (빈 칸이면 null 또는 "")
@@ -46,7 +44,6 @@ public class PlayerItemInteraction : MonoBehaviour
 
         // 한 번에 하나만 사용되도록, 성공하면 바로 종료한다
         if (oxygen != null && oxygen.TryUse(heldItemId)) return;
-        if (immunity != null && immunity.TryUse(heldItemId)) return;
     }
 
     private bool HasInteractableNearby()
