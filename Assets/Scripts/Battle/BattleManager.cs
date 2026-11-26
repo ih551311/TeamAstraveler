@@ -107,7 +107,7 @@ public class BattleManager : MonoBehaviour
             BattlePlayer.Instance.WeaponChanged += RefreshHud;
         }
 
-        BattleOxygen oxygen = FindFirstObjectByType<BattleOxygen>();
+        OxygenSystem oxygen = FindFirstObjectByType<OxygenSystem>();
         if (oxygen != null)
         {
             oxygen.Low += () => ShowNotice("산소가 부족해요! 출구로 돌아가 충전하세요", 3.5f);

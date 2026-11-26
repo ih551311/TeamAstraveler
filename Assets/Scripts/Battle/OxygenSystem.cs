@@ -1,0 +1,91 @@
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// 산소 규칙. 기지 안(BaseInteriorZone)에서는 산소가 빠르게 차고, 기지 밖에서는 조금씩 줄어든다.
+/// 다 떨어지면 체력이 닳는다. 기지 구역을 지정하지 않으면(전투장) 항상 밖으로 본다.
+/// 산소 수치와 막대는 기존 상태창(PlayerStatus)을 그대로 쓴다.
+/// </summary>
+public class OxygenSystem : MonoBehaviour
+{
+    [Header("기지 안")]
+    [Tooltip("이 구역 안이면 산소가 찬다. 비워 두면 항상 기지 밖(전투장)")]
+    [SerializeField] private BaseInteriorZone safeZone;
+    [Tooltip("기지 안에서 1초에 차는 양. 20이면 5초 만에 가득 찬다")]
+    [SerializeField] private float refillPerSecond = 20f;
+
+    [Header("기지 밖")]
+    [Tooltip("1초에 줄어드는 양. 0.7이면 약 2분 20초에 바닥난다")]
+    [SerializeField] private float drainPerSecond = 0.7f;
+    [Tooltip("산소가 바닥났을 때 1초에 닳는 체력")]
+    [SerializeField] private float suffocateDamagePerSecond = 4f;
+    [SerializeField] private float lowThreshold = 25f;
+
+    [Header("기지에서 쓰러졌을 때(전투 씬이 아닐 때)")]
+    [Tooltip("체력이 0이 되면 이 시간 뒤에 씬을 다시 불러와 처음부터 시작한다")]
+    [SerializeField] private float respawnDelay = 3f;
+
+    public event Action Low;
+    public event Action Empty;
+    public event Action Died;
+
+    public bool IsInside { get; private set; }
+
+    private bool lowShown;
+    private bool emptyShown;
+    private bool respawning;
+
+    private void Update()
+    {
+        PlayerStatus status = PlayerStatus.Instance;
+        BattlePlayer battlePlayer = BattlePlayer.Instance;
+        if (status == null) return;
+        if (battlePlayer != null && battlePlayer.IsDead) return;
+        if (respawning) return;
+
+        IsInside = safeZone != null && safeZone.Contains(transform.position);
+
+        if (IsInside)
+        {
+            status.ModifyOxygen(refillPerSecond * Time.deltaTime);
+            if (status.CurrentOxygen > lowThreshold) { lowShown = false; emptyShown = false; }
+            return;
+        }
+
+        status.ModifyOxygen(-drainPerSecond * Time.deltaTime);
+        float oxygen = status.CurrentOxygen;
+
+        if (!lowShown && oxygen <= lowThreshold)
+        {
+            lowShown = true;
+            Low?.Invoke();
+        }
+
+        if (oxygen <= 0f)
+        {
+            if (!emptyShown)
+            {
+                emptyShown = true;
+                Empty?.Invoke();
+            }
+
+            float damage = suffocateDamagePerSecond * Time.deltaTime;
+            if (battlePlayer != null) battlePlayer.DrainHealth(damage);
+            else status.ModifyHealth(-damage);
+
+            // 전투 씬이 아니면(기지 주변) 체력이 0일 때 직접 다시 시작시킨다
+            if (battlePlayer == null && status.CurrentHealth <= 0f)
+            {
+                respawning = true;
+                Died?.Invoke();
+                Invoke(nameof(Respawn), respawnDelay);
+            }
+        }
+    }
+
+    private void Respawn()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+}
