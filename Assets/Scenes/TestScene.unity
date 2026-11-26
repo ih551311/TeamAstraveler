@@ -4197,7 +4197,6 @@ GameObject:
   - component: {fileID: 939517258}
   - component: {fileID: 939517257}
   - component: {fileID: 939517262}
-  - component: {fileID: 939517263}
   - component: {fileID: 939517264}
   m_Layer: 0
   m_Name: TestMonitor
@@ -4346,21 +4345,6 @@ MonoBehaviour:
   targetRadius: 250
   targetOrbitSpeed: 40
   openDuration: 2
---- !u!114 &939517263
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 939517256}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0e07c43b6467b6341be5417288e1909e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonitorMovement
-  playerTag: Player
-  rotateSpeed: 5
-  minDistance: 0.01
 --- !u!114 &939517264
 MonoBehaviour:
   m_ObjectHideFlags: 0
