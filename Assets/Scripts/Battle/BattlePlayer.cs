@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 /// 전투 씬의 플레이어. 좌클릭으로 무기를 휘두르고, Q로 무기를 바꾼다. 체력이 0이 되면 쓰러진다.
 /// 이동과 카메라는 기존 GravityPlayerController, ThirdPersonCamera가 맡는다.
 /// </summary>
+[DefaultExecutionOrder(50)]   // 이동 스크립트(GravityPlayerController)보다 나중에 돌아서, 총 쏠 때 몸 방향을 우리가 정한다
 public class BattlePlayer : MonoBehaviour
 {
     [Serializable]
@@ -60,6 +61,12 @@ public class BattlePlayer : MonoBehaviour
     public event Action Died;
     public event Action WeaponChanged;
 
+    [Tooltip("총을 쏜 뒤 이 시간 동안은 계속 앞(조준 방향)을 본다")]
+    [SerializeField] private float aimHoldTime = 0.5f;
+
+    private Rigidbody rb;
+    private float aimUntil = -1f;
+
     private int currentIndex;
     private float lastAttackTime = -999f;
     private float lastHitTime = -999f;
@@ -70,6 +77,21 @@ public class BattlePlayer : MonoBehaviour
     {
         Instance = this;
         Hp = maxHp;
+        rb = GetComponent<Rigidbody>();
+    }
+
+    // 총을 쏘는 동안은 뒤로 걸어도 몸이 돌아서지 않고 카메라가 보는 앞쪽을 계속 본다
+    private void FixedUpdate()
+    {
+        if (IsDead || rb == null || Time.time > aimUntil) return;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Vector3 forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+        if (forward.sqrMagnitude < 0.001f) return;
+
+        rb.MoveRotation(Quaternion.LookRotation(forward.normalized, Vector3.up));
     }
 
     private void Start()
@@ -109,6 +131,7 @@ public class BattlePlayer : MonoBehaviour
     // 카메라 가운데(조준점)가 가리키는 곳으로 탄을 쏜다
     private void Fire(Weapon weapon)
     {
+        aimUntil = Time.time + aimHoldTime;
         Camera cam = Camera.main;
         Vector3 origin = weapon.muzzle != null ? weapon.muzzle.position : transform.position + Vector3.up * 3f;
         Vector3 target = origin + transform.forward * 100f;

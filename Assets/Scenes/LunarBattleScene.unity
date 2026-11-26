@@ -8087,6 +8087,7 @@ MonoBehaviour:
   holdEuler: {x: 0, y: 0, z: 0}
   holdOffset: {x: 0.3, y: 0, z: 0.8}
   swingArc: 130
+  aimHoldTime: 0.5
 --- !u!4 &1630896761 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7717925907588818972, guid: ad8c9b2f9a84db249a0af5b9a6035a08, type: 3}
@@ -8611,7 +8612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3134828eac0ef164e8356f1379a36252, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShoulderCameraOffset
-  sideOffset: -2.2
+  sideOffset: 2.2
 --- !u!1001 &1761422909
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -7,7 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]
 public class ShoulderCameraOffset : MonoBehaviour
 {
-    [SerializeField] private float sideOffset = -2.2f;
+    [SerializeField] private float sideOffset = 2.2f;
 
     private void LateUpdate()
     {
