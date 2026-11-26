@@ -52,8 +52,10 @@ public class BattlePlayer : MonoBehaviour
     [SerializeField] private Vector3 holdOffset = new Vector3(0.3f, 0f, 0.8f);
     [SerializeField] private float swingArc = 130f;
 
-    public float Hp { get; private set; }
-    public float MaxHp => maxHp;
+    // 체력은 기존 상태창(PlayerStatus)이 있으면 그 값을 쓴다. 그래야 상태창의 체력 막대가 같이 움직인다.
+    private float localHp;
+    public float Hp => PlayerStatus.Instance != null ? PlayerStatus.Instance.CurrentHealth : localHp;
+    public float MaxHp => PlayerStatus.Instance != null ? PlayerStatus.Instance.MaxHealth : maxHp;
     public bool IsDead { get; private set; }
     public Weapon CurrentWeapon => (weapons != null && weapons.Length > 0) ? weapons[currentIndex] : null;
 
@@ -78,7 +80,7 @@ public class BattlePlayer : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        Hp = maxHp;
+        localHp = maxHp;
         rb = GetComponent<Rigidbody>();
         animator = GetComponentInChildren<Animator>();
         if (animator != null)
@@ -269,7 +271,10 @@ public class BattlePlayer : MonoBehaviour
         if (Time.time < lastHitTime + invincibleTime) return;
 
         lastHitTime = Time.time;
-        Hp = Mathf.Max(0f, Hp - amount);
+
+        if (PlayerStatus.Instance != null) PlayerStatus.Instance.ModifyHealth(-amount);
+        else localHp = Mathf.Max(0f, localHp - amount);
+
         Changed?.Invoke();
 
         if (Hp <= 0f)
