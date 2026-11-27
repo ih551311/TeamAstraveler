@@ -99,9 +99,10 @@ public class CipherPuzzle : MonoBehaviour
         Succeed();
     }
 
+    // 암호를 풀어 게임을 끝냈으니 저장을 지우고(처음부터 다시 할 수 있게) 타이틀로 돌아간다
     public void OnClickTitle()
     {
-        FragmentCollection.Clear();
+        ProgressSaver.NewGame();
         SceneManager.LoadScene(titleSceneName);
     }
 

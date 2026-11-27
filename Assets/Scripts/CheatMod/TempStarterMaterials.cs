@@ -2,8 +2,8 @@ using UnityEngine;
 using GameFramework.Gameplay;
 
 /// <summary>
-/// 임시: 게임을 켜고 처음 모니터 방에 들어왔을 때 재료를 한 번만 준다(시험용).
-/// 인벤토리는 씬을 옮겨도 남아서, 같은 게임 안에서는 다시 주지 않는다.
+/// 임시: 새 게임을 시작하고 처음 모니터 방에 들어왔을 때 재료를 한 번만 준다(시험용).
+/// 줬는지는 저장 파일에 기억해서, 이어하기를 해도 다시 주지 않는다.
 /// 시험이 끝나면 씬의 TempStarterMaterials 오브젝트를 지우면 된다.
 /// </summary>
 public class TempStarterMaterials : MonoBehaviour
@@ -15,14 +15,12 @@ public class TempStarterMaterials : MonoBehaviour
     };
     [SerializeField] private int amountEach = 5;
 
-    private static bool given;
-
     private void Start()
     {
-        if (given) return;
-        if (InventoryManager.Instance == null) return;
+        if (InventoryManager.Instance == null || !ProgressSaver.HasInstance) return;
+        if (ProgressSaver.Instance.StarterGiven) return;
 
-        given = true;
+        ProgressSaver.Instance.StarterGiven = true;
         foreach (string id in itemIds) InventoryManager.Instance.AddItem(id, amountEach);
         Debug.Log("[임시] 시작 재료 지급: 10종 x " + amountEach);
     }
