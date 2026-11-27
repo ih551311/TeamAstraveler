@@ -20,7 +20,7 @@ public static class OptionsUIBuilder
     private static readonly Color TextColor = new Color(0.92f, 0.96f, 1f, 1f);
 
     private static TMP_FontAsset body, bold;
-    private static Sprite uiSprite, bgSprite, knobSprite, checkSprite;
+    private static Sprite uiSprite, bgSprite, knobSprite, checkSprite, circleSprite;
 
     [MenuItem("Tools/옵션 UI 만들기")]
     public static void Build()
@@ -32,6 +32,8 @@ public static class OptionsUIBuilder
         bgSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
         knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
         checkSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Checkmark.psd");
+
+        circleSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Circle.png");
 
         BuildOptions();
         BuildPause();
@@ -250,9 +252,20 @@ public static class OptionsUIBuilder
         // 색을 이 게임 분위기에 맞춘다
         sg.transform.Find("Background").GetComponent<Image>().color = new Color(0.2f, 0.27f, 0.38f, 1f);
         sg.transform.Find("Fill Area/Fill").GetComponent<Image>().color = Accent;
-        var handle = sg.transform.Find("Handle Slide Area/Handle").GetComponent<Image>();
+        // 손잡이는 가로 세로가 같은 동그라미 (높이 방향으로 늘어나면 쌀알 모양이 된다)
+        var area = (RectTransform)sg.transform.Find("Handle Slide Area");
+        area.offsetMin = new Vector2(18f, 0f);
+        area.offsetMax = new Vector2(-18f, 0f);
+        var handleRt = (RectTransform)area.Find("Handle");
+        handleRt.anchorMin = new Vector2(0f, 0.5f);
+        handleRt.anchorMax = new Vector2(0f, 0.5f);
+        handleRt.pivot = new Vector2(0.5f, 0.5f);
+        handleRt.sizeDelta = new Vector2(36f, 36f);
+        var handle = handleRt.GetComponent<Image>();
+        handle.sprite = circleSprite;
+        handle.type = Image.Type.Simple;
+        handle.preserveAspect = true;
         handle.color = Color.white;
-        ((RectTransform)handle.transform).sizeDelta = new Vector2(34, 34);
 
         value = MakeText("Value", row.transform, "100%", 34, body, TextAlignmentOptions.Right, new Vector2(350, 0), new Vector2(150, 70));
     }
