@@ -48,8 +48,8 @@ public class ThirdPersonCamera : MonoBehaviour
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
-            yaw += mouseDelta.x * mouseSensitivuty;
-            pitch -= mouseDelta.y * mouseSensitivuty;
+            yaw += mouseDelta.x * mouseSensitivuty * GameSettings.MouseSensitivity;
+            pitch -= mouseDelta.y * mouseSensitivuty * GameSettings.MouseSensitivity;
             pitch = Mathf.Clamp(pitch, minVerticalAngle, maxVerticalAngle);
         }
 

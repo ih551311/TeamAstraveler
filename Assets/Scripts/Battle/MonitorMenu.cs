@@ -24,6 +24,10 @@ public class MonitorMenu : MonoBehaviour
     private GravityPlayerController playerController;
     private bool isOpen;
 
+    /// <summary>모니터 메뉴가 열려 있는가(일시정지 메뉴가 ESC를 가로채지 않게 알려 준다)</summary>
+    public static bool IsOpen { get; private set; }
+    public static int LastCloseFrame { get; private set; } = -1;
+
     private void Start()
     {
         if (UnityEngine.EventSystems.EventSystem.current == null)
@@ -74,6 +78,7 @@ public class MonitorMenu : MonoBehaviour
     private void Open()
     {
         isOpen = true;
+        IsOpen = true;
         if (promptObject != null) promptObject.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
@@ -90,6 +95,8 @@ public class MonitorMenu : MonoBehaviour
     private void Close()
     {
         isOpen = false;
+        IsOpen = false;
+        LastCloseFrame = Time.frameCount;
         if (menuPanel != null) menuPanel.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);
 
