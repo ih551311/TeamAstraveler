@@ -109,10 +109,10 @@ MonoBehaviour:
     chance: 1
   - itemId: MAT_009
     amount: 1
-    chance: 0.45
+    chance: 0.5
   - itemId: MAT_010
     amount: 1
-    chance: 0.4
+    chance: 0.5
   - itemId: MAT_003
     amount: 1
     chance: 0.4

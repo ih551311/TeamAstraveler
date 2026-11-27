@@ -98,7 +98,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleEnemy
   maxHp: 3
-  moveSpeed: 9
+  moveSpeed: 7.5
   detectRange: 45
   attackRange: 5.5
   damage: 7

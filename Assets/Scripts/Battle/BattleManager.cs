@@ -34,7 +34,7 @@ public class BattleManager : MonoBehaviour
     [Header("우주 재료 (문을 여는 데 쓴다)")]
     [Tooltip("화면에 개수를 보여 줄 재료의 id (운석, 얼음, 고철, 유기물)")]
     [SerializeField] private string[] materialItemIds = { "MAT_001", "MAT_002", "MAT_003", "MAT_004", "MAT_005", "MAT_006", "MAT_007", "MAT_008", "MAT_009", "MAT_010" };
-    [Tooltip("바닥에 놓일 수 있는 재료 (나머지는 거미에게서만 나온다)")]
+    [Tooltip("바닥에 놓일 수 있는 재료. 같은 id를 여러 번 적으면 그만큼 자주 나온다 (운석은 문에 5개 필요해서 두 번). 나머지는 거미에게서만 나온다")]
     [SerializeField] private string[] nodeItemIds = { "MAT_001", "MAT_002", "MAT_003", "MAT_005", "MAT_006", "MAT_007", "MAT_008" };
     [Tooltip("바닥에 놓아 두는 재료 덩어리 수와 다시 채우는 간격(초)")]
     [SerializeField] private int resourceNodeCount = 24;
@@ -214,7 +214,7 @@ public class BattleManager : MonoBehaviour
         {
             Vector3 pos = RandomFarPosition(startPosition, 25f);
             string id = nodeItemIds[Random.Range(0, nodeItemIds.Length)];
-            ResourceDrop.Spawn(pos + Vector3.up * 1.5f, id, 1, 6f);
+            ResourceDrop.Spawn(pos + Vector3.up * 1.5f, id, 1, 9f);
         }
     }
 
