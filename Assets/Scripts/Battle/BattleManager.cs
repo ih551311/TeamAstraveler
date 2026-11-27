@@ -239,8 +239,8 @@ public class BattleManager : MonoBehaviour
 
     private void OnResourceCollected(string itemId, int amount)
     {
+        // 얻은 재료 알림은 PickupToast(화면 오른쪽)가 띄운다
         RefreshHud();
-        ShowNotice(DisplayName(itemId) + " +" + amount);
     }
 
     private static string DisplayName(string itemId)
