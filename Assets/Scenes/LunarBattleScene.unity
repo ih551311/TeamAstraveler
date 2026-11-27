@@ -8196,7 +8196,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC4F0\uB7EC\uC84C\uB2E4\n\uBAA8\uB2C8\uD130 \uBC29\uC73C\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4"
+  m_text: "\uAE30\uC9C0\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c0b7dd3e6389a794b84357129828f1f4, type: 2}
   m_sharedMaterial: {fileID: -361578841449311620, guid: c0b7dd3e6389a794b84357129828f1f4, type: 2}
@@ -13767,17 +13767,6 @@ MonoBehaviour:
   - MAT_008
   - MAT_009
   - MAT_010
-  nodeItemIds:
-  - MAT_001
-  - MAT_001
-  - MAT_002
-  - MAT_003
-  - MAT_005
-  - MAT_006
-  - MAT_007
-  - MAT_008
-  resourceNodeCount: 30
-  resourceRespawnInterval: 10
   hpFill: {fileID: 0}
   hpText: {fileID: 0}
   keyText: {fileID: 375220105}
