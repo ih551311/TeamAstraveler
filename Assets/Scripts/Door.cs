@@ -31,12 +31,29 @@ public class Door : MonoBehaviour
     [SerializeField] private float slideSeconds = 0.7f;
     [SerializeField] private bool debugLog = true;
 
+    [Header("문이 열리기 전에는 숨길 것")]
+    [Tooltip("방 안의 글자와 불빛처럼, 문틈으로 미리 보이면 안 되는 오브젝트. 문이 열릴 때 켜진다.")]
+    [SerializeField] private GameObject[] hiddenUntilOpen;
+
     private Transform playerTransform;
     private Collider doorCollider;
     private bool isOpen;
 
     public bool IsOpen => isOpen;
     public RoomData Room => room;
+
+    private void Awake()
+    {
+        // 문틈으로 방 안이 미리 보이지 않게 먼저 꺼 둔다 (이미 연 방이면 Start에서 다시 켜진다)
+        SetHiddenObjects(false);
+    }
+
+    private void SetHiddenObjects(bool visible)
+    {
+        if (hiddenUntilOpen == null) return;
+        foreach (GameObject go in hiddenUntilOpen)
+            if (go != null) go.SetActive(visible);
+    }
 
     private void Start()
     {
@@ -162,6 +179,7 @@ public class Door : MonoBehaviour
     private void Open(bool announce)
     {
         isOpen = true;
+        SetHiddenObjects(true);   // 방 안의 글자가 보이기 시작한다
         if (announce) Sfx.Play3D("door_open", transform.position, 80f);
 
         if (announce && debugLog)

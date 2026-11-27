@@ -313,6 +313,9 @@ MonoBehaviour:
   slideDistance: 5.1834183
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 1196970586}
+  - {fileID: 777262151}
 --- !u!65 &15541777
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -856,7 +859,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &98353638
 Transform:
   m_ObjectHideFlags: 0
@@ -1171,6 +1174,9 @@ MonoBehaviour:
   slideDistance: 5.186361
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 217268261}
+  - {fileID: 1096572357}
 --- !u!65 &117659372
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2794,7 +2800,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &217268262
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3251,6 +3257,9 @@ MonoBehaviour:
   slideDistance: 5.179899
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 1917463372}
+  - {fileID: 98353637}
 --- !u!65 &263471293
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3692,7 +3701,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &321970728
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7128,7 +7137,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &777262152
 Transform:
   m_ObjectHideFlags: 0
@@ -7295,6 +7304,9 @@ MonoBehaviour:
   slideDistance: 5.1748366
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 1721809602}
+  - {fileID: 852048508}
 --- !u!65 &784717883
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7857,7 +7869,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &852048509
 Transform:
   m_ObjectHideFlags: 0
@@ -8485,7 +8497,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &909211075
 Transform:
   m_ObjectHideFlags: 0
@@ -10133,7 +10145,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1096572358
 Transform:
   m_ObjectHideFlags: 0
@@ -10260,7 +10272,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1099883189
 Transform:
   m_ObjectHideFlags: 0
@@ -11662,7 +11674,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1196970587
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12700,7 +12712,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1359023622
 Transform:
   m_ObjectHideFlags: 0
@@ -14609,6 +14621,9 @@ MonoBehaviour:
   slideDistance: 5.1769457
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 321970727}
+  - {fileID: 1099883188}
 --- !u!65 &1719717678
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -14648,7 +14663,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1721809603
 RectTransform:
   m_ObjectHideFlags: 0
@@ -16998,6 +17013,9 @@ MonoBehaviour:
   slideDistance: 5.1753054
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 2146334538}
+  - {fileID: 909211074}
 --- !u!65 &1876541749
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -17191,7 +17209,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1908575403
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17389,7 +17407,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1917463373
 RectTransform:
   m_ObjectHideFlags: 0
@@ -18391,6 +18409,9 @@ MonoBehaviour:
   slideDistance: 5.173182
   slideSeconds: 0.7
   debugLog: 1
+  hiddenUntilOpen:
+  - {fileID: 1908575402}
+  - {fileID: 1359023621}
 --- !u!65 &2066313909
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -18752,7 +18773,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2146334539
 RectTransform:
   m_ObjectHideFlags: 0
