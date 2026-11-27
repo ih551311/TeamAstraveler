@@ -32,13 +32,8 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private int randomSeed = 7;
 
     [Header("우주 재료 (문을 여는 데 쓴다)")]
-    [Tooltip("화면에 개수를 보여 줄 재료의 id (운석, 얼음, 고철, 유기물)")]
+    [Tooltip("화면에 개수를 보여 줄 재료의 id. 재료는 적을 잡을 때만 떨어진다(바닥에 그냥 놓인 재료는 없다)")]
     [SerializeField] private string[] materialItemIds = { "MAT_001", "MAT_002", "MAT_003", "MAT_004", "MAT_005", "MAT_006", "MAT_007", "MAT_008", "MAT_009", "MAT_010" };
-    [Tooltip("바닥에 놓일 수 있는 재료. 같은 id를 여러 번 적으면 그만큼 자주 나온다 (운석은 문에 5개 필요해서 두 번). 나머지는 거미에게서만 나온다")]
-    [SerializeField] private string[] nodeItemIds = { "MAT_001", "MAT_002", "MAT_003", "MAT_005", "MAT_006", "MAT_007", "MAT_008" };
-    [Tooltip("바닥에 놓아 두는 재료 덩어리 수와 다시 채우는 간격(초)")]
-    [SerializeField] private int resourceNodeCount = 24;
-    [SerializeField] private float resourceRespawnInterval = 10f;
 
     [Header("화면 (Canvas에 만들어 둔 것)")]
     [SerializeField] private Image hpFill;
@@ -53,7 +48,6 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private GameObject deathPanel;
 
     private int kills;
-    private float resourceTimer;
     private float noticeTimer;
     private float respawnTimer;
     private Vector3 startPosition;
@@ -126,7 +120,6 @@ public class BattleManager : MonoBehaviour
         if (promptText != null) promptText.gameObject.SetActive(false);
 
         SpawnCamps();
-        SpawnResourceNodes(resourceNodeCount);
         RefreshHud();
     }
 
@@ -136,14 +129,6 @@ public class BattleManager : MonoBehaviour
         {
             noticeTimer -= Time.deltaTime;
             if (noticeTimer <= 0f && noticeText != null) noticeText.gameObject.SetActive(false);
-        }
-
-        // 바닥의 재료도 주워 가면 조금씩 다시 놓는다
-        resourceTimer += Time.deltaTime;
-        if (resourceTimer >= resourceRespawnInterval)
-        {
-            resourceTimer = 0f;
-            if (FindObjectsByType<ResourceDrop>(FindObjectsSortMode.None).Length < resourceNodeCount) SpawnResourceNodes(1);
         }
 
         // 적이 줄어들면 조금씩 다시 채운다
@@ -203,19 +188,6 @@ public class BattleManager : MonoBehaviour
         }
 
         return arenaCenter;
-    }
-
-    // 바닥에 재료 덩어리를 흩어 놓는다 (돌아다니며 줍는 탐험 요소)
-    private void SpawnResourceNodes(int count)
-    {
-        if (nodeItemIds == null || nodeItemIds.Length == 0) return;
-
-        for (int i = 0; i < count; i++)
-        {
-            Vector3 pos = RandomFarPosition(startPosition, 25f);
-            string id = nodeItemIds[Random.Range(0, nodeItemIds.Length)];
-            ResourceDrop.Spawn(pos + Vector3.up * 1.5f, id, 1, 9f);
-        }
     }
 
     private void SpawnOne(Vector3 position)

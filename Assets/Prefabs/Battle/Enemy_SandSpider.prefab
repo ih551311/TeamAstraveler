@@ -104,15 +104,21 @@ MonoBehaviour:
   damage: 7
   attackCooldown: 0.9
   drops:
-  - itemId: MAT_004
+  - itemId: MAT_001
     amount: 1
-    chance: 1
+    chance: 0.55
   - itemId: MAT_002
     amount: 1
     chance: 0.4
-  - itemId: MAT_001
+  - itemId: MAT_004
     amount: 1
-    chance: 0.4
+    chance: 0.35
+  - itemId: MAT_005
+    amount: 1
+    chance: 0.35
+  - itemId: MAT_006
+    amount: 1
+    chance: 0.35
   visual: {fileID: 7956959116910925412}
   animator: {fileID: 1838526873281141959}
   deathLingerTime: 1.6
