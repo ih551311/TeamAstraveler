@@ -86,6 +86,6 @@ public class OxygenSystem : MonoBehaviour
 
     private void Respawn()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        LoadingScreen.Load(SceneManager.GetActiveScene().name);
     }
 }

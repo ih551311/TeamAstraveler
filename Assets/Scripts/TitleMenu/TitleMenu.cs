@@ -39,7 +39,7 @@ public class TitleMenu : MonoBehaviour
     // 시작 버튼: 저장된 게임이 있으면 이어서, 없으면 처음부터 TestScene으로 이동 (저장은 게임을 켤 때 자동으로 불러온다)
     public void StartGame()
     {
-        SceneManager.LoadScene("TestScene");
+        LoadingScreen.Load("TestScene");
     }
 
     // 새로 시작 버튼: 두 번 눌러야 저장을 지우고 처음부터 시작한다
@@ -54,7 +54,7 @@ public class TitleMenu : MonoBehaviour
         }
 
         ProgressSaver.NewGame();
-        SceneManager.LoadScene("TestScene");
+        LoadingScreen.Load("TestScene");
     }
 
     private void ResetNewGameLabel()

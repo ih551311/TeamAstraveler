@@ -114,7 +114,7 @@ public class MonitorMenu : MonoBehaviour
 
     public void OnClickBattle()
     {
-        SceneManager.LoadScene(battleSceneName);
+        LoadingScreen.Load(battleSceneName);
     }
 
     public void OnClickCipher()

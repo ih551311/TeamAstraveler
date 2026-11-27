@@ -258,7 +258,7 @@ public class BattleManager : MonoBehaviour
 
     private void ReturnToHub()
     {
-        SceneManager.LoadScene(returnSceneName);
+        LoadingScreen.Load(returnSceneName);
     }
 
     private void ShowNotice(string text, float seconds = 1.6f)

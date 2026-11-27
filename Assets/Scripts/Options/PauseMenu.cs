@@ -122,13 +122,13 @@ public class PauseMenu : MonoBehaviour
     private void GoHub()
     {
         Unpause();
-        SceneManager.LoadScene(hubSceneName);
+        LoadingScreen.Load(hubSceneName);
     }
 
     private void GoTitle()
     {
         Unpause();
-        SceneManager.LoadScene(titleSceneName);
+        LoadingScreen.Load(titleSceneName);
     }
 
     private void OnDisable()

@@ -29,7 +29,7 @@ public class SceneExit : MonoBehaviour
         BattleManager.SetPrompt(this, near ? prompt : null);
 
         if (near && Keyboard.current != null && Keyboard.current[Key.F].wasPressedThisFrame)
-            SceneManager.LoadScene(targetSceneName);
+            LoadingScreen.Load(targetSceneName);
     }
 
     private void OnDisable()

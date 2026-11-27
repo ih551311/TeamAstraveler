@@ -108,7 +108,7 @@ public class CipherPuzzle : MonoBehaviour
     public void OnClickTitle()
     {
         ProgressSaver.NewGame();
-        SceneManager.LoadScene(titleSceneName);
+        LoadingScreen.Load(titleSceneName);
     }
 
     // ===================== 내부 =====================
