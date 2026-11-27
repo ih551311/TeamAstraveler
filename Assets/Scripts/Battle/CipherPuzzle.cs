@@ -20,6 +20,10 @@ public class CipherPuzzle : MonoBehaviour
     [SerializeField] private GameObject successPanel;
     [SerializeField] private TextMeshProUGUI successText;
 
+    [Header("문제 안내 (정답을 어떻게 찾는지 알려 주는 글)")]
+    [SerializeField] private string hintMessage = "태양에서 가까운 순서대로 행성을 놓으세요";
+    [SerializeField] private string successNote = "태양계를 완성했어요";
+
     [Header("끝나면 돌아갈 씬")]
     [SerializeField] private string titleSceneName = "Main";
 
@@ -58,7 +62,7 @@ public class CipherPuzzle : MonoBehaviour
         ClearSlots();
 
         if (successPanel != null) successPanel.SetActive(false);
-        SetMessage("모은 조각을 순서대로 맞춰 문장을 완성하세요");
+        SetMessage(hintMessage);
         Refresh();
     }
 
@@ -187,7 +191,7 @@ public class CipherPuzzle : MonoBehaviour
         var words = new List<string>();
         foreach (RoomData room in rooms) words.Add(room.fragment);
 
-        if (successText != null) successText.text = "암호 해독 성공!\n\n" + string.Join(" ", words);
+        if (successText != null) successText.text = "암호 해독 성공!\n\n" + string.Join("  ", words) + "\n\n" + successNote;
         if (successPanel != null) successPanel.SetActive(true);
     }
 

@@ -24,6 +24,11 @@ public class Door : MonoBehaviour
     [Header("열리는 모습")]
     [Tooltip("열릴 때 꺼질 오브젝트. 비워 두면 이 문 오브젝트 자체가 꺼진다.")]
     [SerializeField] private GameObject openTarget;
+    [Tooltip("양옆으로 미끄러져 열리는 두 쪽(비워 두면 열릴 때 그냥 사라진다)")]
+    [SerializeField] private Transform leftLeaf;
+    [SerializeField] private Transform rightLeaf;
+    [SerializeField] private float slideDistance = 5.2f;
+    [SerializeField] private float slideSeconds = 0.7f;
     [SerializeField] private bool debugLog = true;
 
     private Transform playerTransform;
@@ -160,6 +165,43 @@ public class Door : MonoBehaviour
         if (announce && debugLog)
             Debug.Log($"[Door] {room.displayName} 열림. 글자 조각 획득: \"{room.fragment}\"");
 
+        // 열렸으니 안내 글자는 끈다
+        if (promptOwner == this)
+        {
+            promptOwner = null;
+            if (promptText != null) promptText.gameObject.SetActive(false);
+        }
+
+        // 방금 열었으면 두 쪽이 양옆으로 열리는 모습을 보여 주고, 이미 열려 있던 문은 바로 치운다
+        if (announce && leftLeaf != null && rightLeaf != null && gameObject.activeInHierarchy)
+        {
+            if (doorCollider != null) doorCollider.enabled = false;
+            StartCoroutine(SlideOpen());
+        }
+        else
+        {
+            HideDoor();
+        }
+    }
+
+    private System.Collections.IEnumerator SlideOpen()
+    {
+        Vector3 leftStart = leftLeaf.localPosition;
+        Vector3 rightStart = rightLeaf.localPosition;
+
+        for (float t = 0f; t < slideSeconds; t += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / slideSeconds);
+            leftLeaf.localPosition = leftStart + Vector3.left * (slideDistance * k);
+            rightLeaf.localPosition = rightStart + Vector3.right * (slideDistance * k);
+            yield return null;
+        }
+
+        HideDoor();
+    }
+
+    private void HideDoor()
+    {
         GameObject target = openTarget != null ? openTarget : gameObject;
         target.SetActive(false);
     }

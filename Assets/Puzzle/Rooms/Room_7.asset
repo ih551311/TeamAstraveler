@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Room_7
   m_EditorClassIdentifier: Assembly-CSharp::RoomData
   roomId: Room7
-  displayName: "\uBC29 7"
-  fragment: "\uC870\uAC01"
-  order: 6
+  displayName: "\uBAA9\uC131\uC758 \uBC29"
+  fragment: "\uBAA9\uC131"
+  order: 4
   requirements:
   - itemId: MAT_009
     count: 2
