@@ -1,9 +1,11 @@
+using System.Text;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using GameFramework.Gameplay;
 
 /// <summary>
-/// 방 문. 가까이 가서 F를 누르면 필요한 아이템을 소모하고 열린다.
+/// 방 문. 가까이 가서 F를 누르면 필요한 재료를 소모하고 열린다.
 /// 열리면 그 방의 글자 조각을 얻는다(FragmentCollection).
 /// </summary>
 public class Door : MonoBehaviour
@@ -15,6 +17,9 @@ public class Door : MonoBehaviour
     [Tooltip("문 표면에서 이 거리 안이면 F로 열 수 있다. 문 앞 벽 때문에 너무 가까이 못 갈 수 있어 넉넉히 잡는다.")]
     [SerializeField] private float interactiveDistance = 6.0f;
     [SerializeField] private Key interactKey = Key.F;
+
+    [Header("안내 글자 (Canvas에 만들어 둔 것)")]
+    [SerializeField] private TextMeshProUGUI promptText;
 
     [Header("열리는 모습")]
     [Tooltip("열릴 때 꺼질 오브젝트. 비워 두면 이 문 오브젝트 자체가 꺼진다.")]
@@ -53,7 +58,10 @@ public class Door : MonoBehaviour
         Vector3 playerPos = playerTransform.position;
         Vector3 nearest = doorCollider != null ? doorCollider.ClosestPoint(playerPos) : transform.position;
         nearest.y = playerPos.y;
-        if (Vector3.Distance(nearest, playerPos) > interactiveDistance) return;
+        bool near = Vector3.Distance(nearest, playerPos) <= interactiveDistance;
+
+        ShowPrompt(near);
+        if (!near) return;
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || !keyboard[interactKey].wasPressedThisFrame) return;
@@ -72,17 +80,77 @@ public class Door : MonoBehaviour
         InventoryManager inventory = InventoryManager.Instance;
         if (inventory == null) return;
 
-        if (!inventory.Has(room.requiredItemId, room.requiredCount))
+        // 재료를 모두 갖췄는지 본다
+        if (room.requirements != null)
         {
-            int have = inventory.GetCount(room.requiredItemId);
-            if (debugLog)
-                Debug.Log($"[Door] 열 수 없음: {room.requiredItemId} {have}/{room.requiredCount}");
-            return;
+            foreach (RoomData.Requirement need in room.requirements)
+            {
+                if (need == null || string.IsNullOrEmpty(need.itemId)) continue;
+                if (inventory.Has(need.itemId, need.count)) continue;
+
+                if (debugLog) Debug.Log($"[Door] 열 수 없음. 필요한 재료: {DescribeNeeds(inventory)}");
+                return;
+            }
+
+            foreach (RoomData.Requirement need in room.requirements)
+            {
+                if (need == null || string.IsNullOrEmpty(need.itemId)) continue;
+                inventory.RemoveItem(need.itemId, need.count);
+            }
         }
 
-        inventory.RemoveItem(room.requiredItemId, room.requiredCount);
         FragmentCollection.Add(room);
         Open(true);
+    }
+
+    // 문 가까이 가면 화면에 필요한 재료를 보여 준다 (글자는 Canvas에 만들어 둔 것을 연결해서 쓴다)
+    private static Door promptOwner;
+
+    private void ShowPrompt(bool near)
+    {
+        if (promptText == null) return;
+
+        if (near)
+        {
+            promptOwner = this;
+            InventoryManager inventory = InventoryManager.Instance;
+            promptText.text = "F  문 열기\n필요한 재료  " + DescribeNeeds(inventory);
+            promptText.gameObject.SetActive(true);
+        }
+        else if (promptOwner == this)
+        {
+            promptOwner = null;
+            promptText.gameObject.SetActive(false);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (promptOwner == this)
+        {
+            promptOwner = null;
+            if (promptText != null) promptText.gameObject.SetActive(false);
+        }
+    }
+
+    // "운석 1/3, 얼음 0/2" 같은 글자
+    public string DescribeNeeds(InventoryManager inventory)
+    {
+        var sb = new StringBuilder();
+        if (room == null || room.requirements == null) return "없음";
+
+        foreach (RoomData.Requirement need in room.requirements)
+        {
+            if (need == null || string.IsNullOrEmpty(need.itemId)) continue;
+            if (sb.Length > 0) sb.Append(", ");
+
+            var data = inventory != null && inventory.Database != null ? inventory.Database.Get(need.itemId) : null;
+            string label = data != null && !string.IsNullOrEmpty(data.displayName) ? data.displayName : need.itemId;
+            int have = inventory != null ? inventory.GetCount(need.itemId) : 0;
+            sb.Append(label).Append(' ').Append(have).Append('/').Append(need.count);
+        }
+
+        return sb.Length > 0 ? sb.ToString() : "없음";
     }
 
     private void Open(bool announce)

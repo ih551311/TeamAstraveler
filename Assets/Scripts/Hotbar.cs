@@ -86,6 +86,10 @@ public class Hotbar : MonoBehaviour
                 return;
             }
         }
+
+        // 10번째 칸은 숫자키 0
+        if (slotCount >= 10 && keyboard[Key.Digit0].wasPressedThisFrame)
+            SelectSlot(9);
     }
 
     private void HandleScroll()

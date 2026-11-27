@@ -1,20 +1,21 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 using TMPro;
 using GameFramework.Gameplay;
 
+/// <summary>
+/// 핫바 화면. 칸 10개와 선택한 아이템 이름 글자는 Canvas에 만들어 둔 것을 연결해서 쓴다.
+/// 마인크래프트처럼 숫자키 1~9와 0, 마우스 휠로 칸을 고르고, Alt를 누른 채 드래그해서 칸을 맞바꾼다.
+/// </summary>
 public class HotbarUI : MonoBehaviour
 {
-    [Header("연결")]
+    [Header("연결 (Canvas에 만들어 둔 것)")]
     [SerializeField] private Hotbar hotbar;
-    [SerializeField] private TMP_FontAsset font;              // 한글 아이템 이름을 쓰면 한글을 지원하는 TMP 폰트를 넣을 것
-
-    [Header("모양")]
-    [SerializeField] private float slotSize = 80f;
-    [SerializeField] private float spacing = 8f;
-    [SerializeField] private float bottomMargin = 30f;
+    [SerializeField] private HotbarSlotUI[] slots;
+    [Tooltip("선택한 칸의 아이템 이름을 잠깐 보여 주는 글자")]
+    [SerializeField] private TextMeshProUGUI selectedNameText;
+    [SerializeField] private float nameShowSeconds = 1.6f;
 
     [Header("드래그용 커서 해제")]
     [SerializeField] private bool useCursorUnlockKey = true;  // 커서가 잠겨 있을 때, 이 키를 누르는 동안 커서를 풀어 준다
@@ -26,11 +27,12 @@ public class HotbarUI : MonoBehaviour
     // 공격 스크립트가 확인한다: 핫바를 조작하는 클릭이면 공격하지 않는다
     public static bool IsBlockingGameplayClick => IsCursorFree || IsPointerOverUI;
 
-    private HotbarSlotUI[] slotUIs;
-
     private bool cursorFree;
     private CursorLockMode previousLockState;
     private bool previousCursorVisible;
+    private int lastSelectedIndex = -1;
+    private string lastSelectedId = "";
+    private float nameTimer;
 
     private void Start()
     {
@@ -45,7 +47,13 @@ public class HotbarUI : MonoBehaviour
         if (FindAnyObjectByType<EventSystem>() == null)
             Debug.LogWarning("[HotbarUI] 씬에 EventSystem이 없습니다. 드래그와 클릭이 동작하려면 필요합니다.");
 
-        BuildUI();
+        Canvas rootCanvas = GetComponentInParent<Canvas>();
+        if (rootCanvas != null) rootCanvas = rootCanvas.rootCanvas;
+
+        for (int i = 0; i < slots.Length; i++)
+            slots[i].Init(hotbar, i, rootCanvas);
+
+        if (selectedNameText != null) selectedNameText.gameObject.SetActive(false);
     }
 
     private void OnDisable()
@@ -56,16 +64,40 @@ public class HotbarUI : MonoBehaviour
 
     private void Update()
     {
-        if (slotUIs == null) return;
+        if (hotbar == null) return;
 
         InventoryManager inventory = InventoryManager.Instance;
 
-        for (int i = 0; i < slotUIs.Length; i++)
+        for (int i = 0; i < slots.Length && i < hotbar.SlotCount; i++)
         {
             string id = hotbar.GetSlotItemId(i);
             int count = (inventory != null && !string.IsNullOrEmpty(id)) ? inventory.GetCount(id) : 0;
 
-            slotUIs[i].Refresh(id, count, i == hotbar.SelectedIndex);
+            slots[i].Refresh(id, count, i == hotbar.SelectedIndex);
+        }
+
+        UpdateSelectedName();
+    }
+
+    // 칸을 바꾸면 그 칸의 아이템 이름이 잠깐 떠오른다 (마인크래프트처럼)
+    private void UpdateSelectedName()
+    {
+        if (selectedNameText == null) return;
+
+        string id = hotbar.GetSlotItemId(hotbar.SelectedIndex) ?? "";
+        if (hotbar.SelectedIndex != lastSelectedIndex || id != lastSelectedId)
+        {
+            lastSelectedIndex = hotbar.SelectedIndex;
+            lastSelectedId = id;
+            selectedNameText.text = GetDisplayName(id);
+            selectedNameText.gameObject.SetActive(id != "");
+            nameTimer = nameShowSeconds;
+        }
+
+        if (nameTimer > 0f)
+        {
+            nameTimer -= Time.deltaTime;
+            if (nameTimer <= 0f) selectedNameText.gameObject.SetActive(false);
         }
     }
 
@@ -103,88 +135,7 @@ public class HotbarUI : MonoBehaviour
         }
     }
 
-    // ===================== UI 생성 =====================
-
-    private void BuildUI()
-    {
-        GameObject canvasGo = new GameObject("HotbarCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGo.transform.SetParent(transform, false);
-
-        Canvas canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
-        CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        int count = hotbar.SlotCount;
-        float totalWidth = count * slotSize + (count - 1) * spacing;
-
-        GameObject container = new GameObject("Slots", typeof(RectTransform));
-        container.transform.SetParent(canvasGo.transform, false);
-
-        RectTransform containerRect = container.GetComponent<RectTransform>();
-        containerRect.anchorMin = containerRect.anchorMax = containerRect.pivot = new Vector2(0.5f, 0f);
-        containerRect.anchoredPosition = new Vector2(0f, bottomMargin);
-        containerRect.sizeDelta = new Vector2(totalWidth, slotSize);
-
-        slotUIs = new HotbarSlotUI[count];
-
-        for (int i = 0; i < count; i++)
-        {
-            GameObject slotGo = new GameObject($"Slot{i + 1}", typeof(RectTransform), typeof(Image), typeof(HotbarSlotUI));
-            slotGo.transform.SetParent(container.transform, false);
-
-            RectTransform slotRect = slotGo.GetComponent<RectTransform>();
-            slotRect.anchorMin = slotRect.anchorMax = new Vector2(0f, 0.5f);
-            slotRect.pivot = new Vector2(0.5f, 0.5f);
-            slotRect.sizeDelta = new Vector2(slotSize, slotSize);
-            slotRect.anchoredPosition = new Vector2(slotSize * 0.5f + i * (slotSize + spacing), 0f);
-
-            Image background = slotGo.GetComponent<Image>();
-
-            TextMeshProUGUI nameText = CreateText(slotGo.transform, "Name", font, 16f,
-                TextAlignmentOptions.Center, new Vector2(0.05f, 0.25f), new Vector2(0.95f, 0.8f));
-            TextMeshProUGUI countText = CreateText(slotGo.transform, "Count", font, 18f,
-                TextAlignmentOptions.BottomRight, new Vector2(0.4f, 0f), new Vector2(0.97f, 0.3f));
-            TextMeshProUGUI numberText = CreateText(slotGo.transform, "Number", font, 12f,
-                TextAlignmentOptions.TopLeft, new Vector2(0.05f, 0.75f), new Vector2(0.4f, 0.98f));
-            numberText.text = (i + 1 <= 9) ? (i + 1).ToString() : "";
-
-            HotbarSlotUI slot = slotGo.GetComponent<HotbarSlotUI>();
-            slot.Init(hotbar, i, canvas, background, nameText, countText);
-            slotUIs[i] = slot;
-        }
-    }
-
     // ===================== 공용 도우미 =====================
-
-    public static TextMeshProUGUI CreateText(Transform parent, string objectName, TMP_FontAsset font, float fontSize,
-        TextAlignmentOptions alignment, Vector2 anchorMin, Vector2 anchorMax)
-    {
-        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
-        go.transform.SetParent(parent, false);
-
-        RectTransform rect = go.GetComponent<RectTransform>();
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-
-        TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
-        if (font != null) text.font = font;
-        text.fontSize = fontSize;
-        text.alignment = alignment;
-        text.color = Color.white;
-        text.raycastTarget = false;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 8f;
-        text.fontSizeMax = fontSize;
-        text.overflowMode = TextOverflowModes.Ellipsis;
-
-        return text;
-    }
 
     public static string GetDisplayName(string id)
     {
@@ -194,6 +145,18 @@ public class HotbarUI : MonoBehaviour
         if (inventory == null || inventory.Database == null) return id;
 
         var data = inventory.Database.Get(id);
-        return data != null ? data.name : id;
+        if (data == null) return id;
+        return string.IsNullOrEmpty(data.displayName) ? data.name : data.displayName;
+    }
+
+    public static Sprite GetIcon(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+
+        InventoryManager inventory = InventoryManager.Instance;
+        if (inventory == null || inventory.Database == null) return null;
+
+        var data = inventory.Database.Get(id);
+        return data != null ? data.icon : null;
     }
 }

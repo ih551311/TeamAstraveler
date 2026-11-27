@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Item_004
   m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemData
   id: MAT_004
-  displayName: OrganicSubstances
-  description: "\uC720\uAE30\uBB3C\uC9C8"
-  icon: {fileID: 0}
+  displayName: "\uC720\uAE30\uBB3C"
+  description: "\uAC70\uBBF8\uC5D0\uAC8C\uC11C \uC5BB\uB294 \uC720\uAE30 \uBB3C\uC9C8."
+  icon: {fileID: 21300000, guid: 3d1a98989da9c3e46a61d78430ba0b24, type: 3}
   type: 2
   maxStack: 99

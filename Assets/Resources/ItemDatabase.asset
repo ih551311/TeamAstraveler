@@ -13,4 +13,13 @@ MonoBehaviour:
   m_Name: ItemDatabase
   m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemDatabase
   items:
+  - {fileID: 11400000, guid: 075ecd14dec761d47be82a922ec21b5d, type: 2}
+  - {fileID: 11400000, guid: caacb2e6610d849479ae933eb6ed9d33, type: 2}
+  - {fileID: 11400000, guid: 5589a417adc5b2d419d502dee78cf159, type: 2}
+  - {fileID: 11400000, guid: 9a0c621b5588f6a47bf1357fe79c9a6e, type: 2}
   - {fileID: 11400000, guid: 7e466677ed18f4540bd312abdb5bffe2, type: 2}
+  - {fileID: 11400000, guid: d5330c9764b41b744bf0fff6bf25f33d, type: 2}
+  - {fileID: 11400000, guid: 75d39d086908dcd4ab202df17ba7d781, type: 2}
+  - {fileID: 11400000, guid: 9959cc83de0fddd42921942e437f056f, type: 2}
+  - {fileID: 11400000, guid: e30a912ccae81f74f88516df9949c1e5, type: 2}
+  - {fileID: 11400000, guid: 79eb2c229a83a83459fbde9719142d6d, type: 2}

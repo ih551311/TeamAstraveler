@@ -3,36 +3,46 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
+/// <summary>
+/// 핫바 한 칸의 화면. 칸의 모양(배경, 아이콘, 개수, 번호, 선택 테두리)은 Canvas에 만들어 둔 것을 연결해서 쓴다.
+/// 클릭으로 칸을 고르고, Alt를 누른 채 드래그해서 두 칸을 맞바꾼다.
+/// </summary>
 public class HotbarSlotUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler
 {
     public static bool IsDragging { get; private set; }
 
-    private static readonly Color NormalColor = new Color(0f, 0f, 0f, 0.55f);
-    private static readonly Color SelectedColor = new Color(0.25f, 0.55f, 0.9f, 0.9f);
+    [Header("칸 모양 (Canvas에 만들어 둔 것)")]
+    [SerializeField] private Image background;
+    [SerializeField] private Image icon;
+    [SerializeField] private TextMeshProUGUI countText;
+    [SerializeField] private TextMeshProUGUI numberText;
+    [Tooltip("선택된 칸에만 보이는 테두리")]
+    [SerializeField] private GameObject selectedFrame;
+
+    [Header("색")]
+    [SerializeField] private Color normalColor = new Color(0f, 0f, 0f, 0.55f);
+    [SerializeField] private Color selectedColor = new Color(0.12f, 0.3f, 0.45f, 0.9f);
 
     public int Index { get; private set; }
 
     private Hotbar hotbar;
     private Canvas rootCanvas;
-    private Image background;
-    private TextMeshProUGUI nameText;
-    private TextMeshProUGUI countText;
-
     private GameObject ghost;
 
     private bool firstRefresh = true;
     private string lastId = "";
     private int lastCount = -1;
     private bool lastSelected;
+    private Sprite currentSprite;
 
-    public void Init(Hotbar hotbar, int index, Canvas rootCanvas, Image background, TextMeshProUGUI nameText, TextMeshProUGUI countText)
+    public void Init(Hotbar hotbar, int index, Canvas rootCanvas)
     {
         this.hotbar = hotbar;
         Index = index;
         this.rootCanvas = rootCanvas;
-        this.background = background;
-        this.nameText = nameText;
-        this.countText = countText;
+
+        if (numberText != null)
+            numberText.text = index < 9 ? (index + 1).ToString() : "0";
     }
 
     // 값이 바뀐 경우에만 화면을 갱신한다
@@ -43,9 +53,21 @@ public class HotbarSlotUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         bool idChanged = firstRefresh || id != lastId;
         if (!idChanged && count == lastCount && selected == lastSelected) return;
 
-        if (idChanged) nameText.text = HotbarUI.GetDisplayName(id);
-        countText.text = (id != "" && count > 1) ? count.ToString() : "";   // 2개 이상일 때만 개수 표시
-        background.color = selected ? SelectedColor : NormalColor;
+        if (idChanged)
+        {
+            currentSprite = HotbarUI.GetIcon(id);
+            if (icon != null)
+            {
+                icon.sprite = currentSprite;
+                icon.enabled = id != "" && currentSprite != null;
+            }
+        }
+
+        if (countText != null)
+            countText.text = (id != "" && count > 1) ? count.ToString() : "";   // 2개 이상일 때만 개수 표시
+
+        if (background != null) background.color = selected ? selectedColor : normalColor;
+        if (selectedFrame != null) selectedFrame.SetActive(selected);
         transform.localScale = selected ? Vector3.one * 1.1f : Vector3.one;
 
         firstRefresh = false;
@@ -58,7 +80,7 @@ public class HotbarSlotUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        hotbar.SelectSlot(Index);
+        if (hotbar != null) hotbar.SelectSlot(Index);
     }
 
     // ===================== 드래그 앤 드롭 =====================
@@ -66,22 +88,18 @@ public class HotbarSlotUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     public void OnBeginDrag(PointerEventData eventData)
     {
         // 빈 칸은 드래그할 수 없다
-        if (string.IsNullOrEmpty(hotbar.GetSlotItemId(Index))) return;
+        if (hotbar == null || string.IsNullOrEmpty(hotbar.GetSlotItemId(Index))) return;
 
         ghost = new GameObject("HotbarDragGhost", typeof(RectTransform), typeof(Image));
         ghost.transform.SetParent(rootCanvas.transform, false);
         ghost.transform.SetAsLastSibling();
 
-        ghost.GetComponent<RectTransform>().sizeDelta = ((RectTransform)transform).sizeDelta;
+        ghost.GetComponent<RectTransform>().sizeDelta = ((RectTransform)transform).sizeDelta * 0.8f;
 
         Image image = ghost.GetComponent<Image>();
-        image.color = new Color(1f, 1f, 1f, 0.6f);
+        image.sprite = currentSprite;
+        image.color = new Color(1f, 1f, 1f, 0.75f);
         image.raycastTarget = false;                 // 드롭 대상 감지를 막지 않도록
-
-        TextMeshProUGUI text = HotbarUI.CreateText(ghost.transform, "Name", nameText.font, 16f,
-            TextAlignmentOptions.Center, Vector2.zero, Vector2.one);
-        text.text = nameText.text;
-        text.color = Color.black;
 
         ghost.transform.position = eventData.position;
         IsDragging = true;
@@ -100,7 +118,7 @@ public class HotbarSlotUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     public void OnDrop(PointerEventData eventData)
     {
         HotbarSlotUI from = eventData.pointerDrag != null ? eventData.pointerDrag.GetComponent<HotbarSlotUI>() : null;
-        if (from == null || from == this) return;
+        if (from == null || from == this || hotbar == null) return;
 
         hotbar.SwapSlots(from.Index, Index);
     }

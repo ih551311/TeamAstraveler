@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Item_001
   m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemData
   id: MAT_001
-  displayName: Meteorite
-  description: "\uC18C\uD589\uC131 \uC554\uC11D / \uBA54\uD14C\uC624\uB77C\uC774\uD2B8"
-  icon: {fileID: 60336645735663512, guid: 0d25a7d7947b43d448054de82020d917, type: 3}
+  displayName: "\uC6B4\uC11D"
+  description: "\uC6B0\uC8FC\uB97C \uB5A0\uB3C4\uB294 \uC554\uC11D \uC870\uAC01."
+  icon: {fileID: 21300000, guid: 28cf0d2973fe7974f92516c5170432ac, type: 3}
   type: 2
-  maxStack: 10
+  maxStack: 99

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Item_002
   m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemData
   id: MAT_002
-  displayName: Icecube
-  description: "\uC218\uC131 \uC5BC\uC74C"
-  icon: {fileID: 4036048431422691447, guid: 3e20556cfd011134688514cf441f72e2, type: 3}
+  displayName: "\uC5BC\uC74C"
+  description: "\uC5BC\uC5B4\uBD99\uC740 \uC6B0\uC8FC \uC5BC\uC74C \uB369\uC5B4\uB9AC."
+  icon: {fileID: 21300000, guid: de67ce6abb221f741825aff613a305d6, type: 3}
   type: 2
-  maxStack: 20
+  maxStack: 99

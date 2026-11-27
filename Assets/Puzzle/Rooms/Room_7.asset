@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomData
   roomId: Room7
   displayName: "\uBC29 7"
-  fragment: "\uC870\uAC017"
+  fragment: "\uC870\uAC01"
   order: 6
-  requiredItemId: KEY_001
-  requiredCount: 3
+  requirements:
+  - itemId: MAT_009
+    count: 2
+  - itemId: MAT_010
+    count: 2
+  - itemId: MAT_001
+    count: 2

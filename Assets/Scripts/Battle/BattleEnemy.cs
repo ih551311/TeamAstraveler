@@ -17,9 +17,17 @@ public class BattleEnemy : MonoBehaviour
     public float damage = 8f;
     public float attackCooldown = 1f;
 
-    [Header("드롭")]
-    public string dropItemId = "KEY_001";
-    public int dropAmount = 1;
+    [System.Serializable]
+    public class Drop
+    {
+        [Tooltip("ItemData의 id (예: MAT_004)")]
+        public string itemId;
+        public int amount = 1;
+        [Range(0f, 1f)] public float chance = 1f;
+    }
+
+    [Header("드롭 (죽으면 떨어뜨리는 재료)")]
+    public Drop[] drops;
 
     [Header("모습")]
     [Tooltip("맞았을 때 커졌다 돌아오는 대상 (비우면 자기 자신)")]
@@ -74,8 +82,17 @@ public class BattleEnemy : MonoBehaviour
 
     private void Die()
     {
-        if (!string.IsNullOrEmpty(dropItemId) && dropAmount > 0)
-            KeyDrop.Spawn(transform.position + Vector3.up * 1.5f, dropItemId, dropAmount);
+        if (drops != null)
+        {
+            foreach (Drop drop in drops)
+            {
+                if (drop == null || string.IsNullOrEmpty(drop.itemId) || drop.amount <= 0) continue;
+                if (UnityEngine.Random.value > drop.chance) continue;
+
+                Vector3 offset = new Vector3(UnityEngine.Random.Range(-1.5f, 1.5f), 0f, UnityEngine.Random.Range(-1.5f, 1.5f));
+                ResourceDrop.Spawn(transform.position + Vector3.up * 1.5f + offset, drop.itemId, drop.amount);
+            }
+        }
 
         Died?.Invoke(this);
 

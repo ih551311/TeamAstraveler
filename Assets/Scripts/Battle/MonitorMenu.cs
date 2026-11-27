@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Text;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -20,7 +17,7 @@ public class MonitorMenu : MonoBehaviour
     [SerializeField] private GameObject promptObject;
     [SerializeField] private GameObject menuPanel;
     [SerializeField] private GameObject cipherPanel;
-    [SerializeField] private TextMeshProUGUI cipherText;
+    [SerializeField] private CipherPuzzle cipherPuzzle;
 
     private Transform player;
     private ThirdPersonCamera orbitCamera;
@@ -117,7 +114,7 @@ public class MonitorMenu : MonoBehaviour
     {
         if (menuPanel != null) menuPanel.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(true);
-        RefreshCipher();
+        if (cipherPuzzle != null) cipherPuzzle.Open();
     }
 
     public void OnClickBack()
@@ -129,33 +126,5 @@ public class MonitorMenu : MonoBehaviour
     public void OnClickClose()
     {
         Close();
-    }
-
-    // ===================== 암호 풀기 (모은 조각 보기) =====================
-
-    private void RefreshCipher()
-    {
-        if (cipherText == null) return;
-
-        List<RoomData> rooms = new List<RoomData>();
-        foreach (Door door in FindObjectsByType<Door>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (door.Room != null && !rooms.Contains(door.Room)) rooms.Add(door.Room);
-        }
-        rooms.Sort((a, b) => a.order.CompareTo(b.order));
-
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine("모은 글자 조각 " + FragmentCollection.Count + " / " + rooms.Count);
-        sb.AppendLine();
-
-        foreach (RoomData room in rooms)
-        {
-            string fragment = FragmentCollection.Has(room) ? room.fragment : "? ? ?";
-            sb.AppendLine((room.order + 1) + ".  " + room.displayName + "   " + fragment);
-        }
-
-        sb.AppendLine();
-        sb.Append("조각을 맞추는 화면은 곧 열립니다.");
-        cipherText.text = sb.ToString();
     }
 }

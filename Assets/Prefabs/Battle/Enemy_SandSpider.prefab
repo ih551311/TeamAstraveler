@@ -103,8 +103,16 @@ MonoBehaviour:
   attackRange: 5.5
   damage: 7
   attackCooldown: 0.9
-  dropItemId: KEY_001
-  dropAmount: 1
+  drops:
+  - itemId: MAT_004
+    amount: 1
+    chance: 1
+  - itemId: MAT_002
+    amount: 1
+    chance: 0.4
+  - itemId: MAT_001
+    amount: 1
+    chance: 0.4
   visual: {fileID: 7956959116910925412}
   animator: {fileID: 1838526873281141959}
   deathLingerTime: 1.6
