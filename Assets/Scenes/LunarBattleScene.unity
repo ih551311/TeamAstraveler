@@ -10899,6 +10899,18 @@ PrefabInstance:
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -361578841449311620, guid: c0b7dd3e6389a794b84357129828f1f4, type: 2}
+    - target: {fileID: 520150087910827965, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 520150087910827965, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 701833094988725102, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1479656062098041218, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -10991,6 +11003,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerStatus
       objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 150
+      objectReference: {fileID: 0}
     - target: {fileID: 4191240615431077532, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
       propertyPath: onHealthChanged.m_PersistentCalls.m_Calls.Array.size
       value: 1
@@ -11062,6 +11078,34 @@ PrefabInstance:
     - target: {fileID: 4191240615431077532, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
       propertyPath: onRadiationChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: PlayerSliderUpdate, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4714920736120447884, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 5413381458128564590, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 460
+      objectReference: {fileID: 0}
+    - target: {fileID: 5413381458128564590, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5419092819829925132, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5729810765629729332, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5729810765629729332, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 8328701595052366175, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 8978958771698788837, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
       propertyPath: m_fontAsset
