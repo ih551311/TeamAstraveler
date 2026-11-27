@@ -22,13 +22,9 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
     {
         public int version = 1;
         public List<string> fragments = new List<string>();
-        public bool starterGiven;
     }
 
     public string SaveKey => "progress";
-
-    /// <summary>시작 재료(시험용)를 이미 준 저장인가</summary>
-    public bool StarterGiven { get; set; }
 
     private bool dirty;
     private float dirtyTime;
@@ -104,7 +100,6 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         FragmentCollection.Clear();
         if (InventoryManager.Instance != null) InventoryManager.Instance.Clear();
 
-        Instance.StarterGiven = false;
         Instance.dirty = false;
     }
 
@@ -112,7 +107,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
 
     public string CaptureState()
     {
-        var state = new State { starterGiven = StarterGiven };
+        var state = new State();
         foreach (string id in FragmentCollection.Ids) state.fragments.Add(id);
         return JsonUtility.ToJson(state);
     }
@@ -123,6 +118,5 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         if (state == null) return;
 
         FragmentCollection.SetAll(state.fragments);
-        StarterGiven = state.starterGiven;
     }
 }
