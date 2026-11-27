@@ -99,6 +99,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         SaveManager.Instance.DeleteSave();
         FragmentCollection.Clear();
         if (InventoryManager.Instance != null) InventoryManager.Instance.Clear();
+        TutorialGuide.ResetDone();   // 새로 시작하면 안내창이 다시 뜬다
 
         Instance.dirty = false;
     }
