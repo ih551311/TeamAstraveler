@@ -93,6 +93,7 @@ public class Door : MonoBehaviour
                 if (need == null || string.IsNullOrEmpty(need.itemId)) continue;
                 if (inventory.Has(need.itemId, need.count)) continue;
 
+                Sfx.Play("door_deny");
                 if (debugLog) Debug.Log($"[Door] 열 수 없음. 필요한 재료: {DescribeNeeds(inventory)}");
                 return;
             }
@@ -161,6 +162,7 @@ public class Door : MonoBehaviour
     private void Open(bool announce)
     {
         isOpen = true;
+        if (announce) Sfx.Play3D("door_open", transform.position, 80f);
 
         if (announce && debugLog)
             Debug.Log($"[Door] {room.displayName} 열림. 글자 조각 획득: \"{room.fragment}\"");

@@ -1,0 +1,342 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using GameFramework.Data;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// 효과음과 배경음을 코드로 합성해서 WAV 파일로 굽고, Resources/SoundLibrary 에 등록한다.
+/// 메뉴: Tools > 소리 굽기. 직접 만든 소리라서 저작권 걱정이 없다.
+/// </summary>
+public static class SoundBaker
+{
+    private const int Rate = 22050;
+    private const string Folder = "Assets/Audio/Generated";
+    private static readonly System.Random Rng = new System.Random(7);
+
+    [MenuItem("Tools/소리 굽기")]
+    public static void Bake()
+    {
+        Directory.CreateDirectory(Folder);
+        Directory.CreateDirectory("Assets/Resources");
+
+        var clips = new List<(string id, float[] data, float volume, bool randomPitch)>
+        {
+            ("slash", Slash(), 0.7f, true),
+            ("shoot", Shoot(), 0.6f, true),
+            ("hit", Hit(), 0.8f, true),
+            ("enemy_die", EnemyDie(), 0.8f, false),
+            ("player_hurt", Hurt(), 0.8f, false),
+            ("pickup", Pickup(), 0.7f, false),
+            ("door_open", DoorOpen(), 0.9f, false),
+            ("door_deny", DoorDeny(), 0.7f, false),
+            ("ui_click", Click(), 0.6f, false),
+            ("success", Success(), 0.9f, false),
+            ("fail", Fail(), 0.8f, false),
+            ("weapon_switch", Switch(), 0.6f, false),
+            ("bgm_title", Music(0), 0.5f, false),
+            ("bgm_hub", Music(1), 0.45f, false),
+            ("bgm_battle", Music(2), 0.45f, false),
+        };
+
+        var library = AssetDatabase.LoadAssetAtPath<SoundLibrary>("Assets/Resources/SoundLibrary.asset");
+        if (library == null)
+        {
+            library = ScriptableObject.CreateInstance<SoundLibrary>();
+            AssetDatabase.CreateAsset(library, "Assets/Resources/SoundLibrary.asset");
+        }
+        library.sounds.Clear();
+
+        foreach (var c in clips)
+        {
+            string path = Folder + "/" + c.id + ".wav";
+            WriteWav(path, c.data);
+            AssetDatabase.ImportAsset(path);
+
+            if (c.id.StartsWith("bgm_"))
+            {
+                // 배경음은 용량을 줄이려고 스트리밍으로
+                var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+                var s = importer.defaultSampleSettings;
+                s.loadType = AudioClipLoadType.Streaming;
+                importer.defaultSampleSettings = s;
+                importer.SaveAndReimport();
+            }
+
+            library.sounds.Add(new SoundEntry
+            {
+                id = c.id,
+                clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path),
+                volume = c.volume,
+                pitch = 1f,
+                randomPitch = c.randomPitch,
+            });
+        }
+
+        EditorUtility.SetDirty(library);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[소리 굽기] " + clips.Count + "개 완료");
+    }
+
+    // ===================== 합성 도구 =====================
+
+    private static float[] Buf(float seconds) { return new float[(int)(seconds * Rate)]; }
+    private static float Noise() { return (float)(Rng.NextDouble() * 2.0 - 1.0); }
+    private static float Env(float t, float len, float attack, float power)
+    {
+        float a = attack <= 0f ? 1f : Mathf.Clamp01(t / attack);
+        return a * Mathf.Pow(Mathf.Clamp01(1f - t / len), power);
+    }
+
+    // 주파수가 f0 → f1 으로 변하는 소리를 buf 에 더한다
+    private static void Sweep(float[] buf, float start, float len, float f0, float f1, float amp, int wave, float power = 2f)
+    {
+        int s = (int)(start * Rate), n = (int)(len * Rate);
+        double phase = 0;
+        for (int i = 0; i < n && s + i < buf.Length; i++)
+        {
+            float t = i / (float)Rate;
+            float f = Mathf.Lerp(f0, f1, i / (float)n);
+            phase += f / Rate;
+            float ph = (float)(phase - Math.Floor(phase));
+            float v = wave == 0 ? Mathf.Sin(ph * Mathf.PI * 2f)
+                    : wave == 1 ? (ph < 0.5f ? 1f : -1f)
+                    : wave == 2 ? ph * 2f - 1f
+                    : Mathf.Abs(ph * 4f - 2f) - 1f;
+            buf[s + i] += v * amp * Env(t, len, 0.004f, power);
+        }
+    }
+
+    // 잡음을 낮은 소리만 통과시키는 필터(cut 0~1)를 지나게 해서 더한다
+    private static void NoiseBurst(float[] buf, float start, float len, float cut0, float cut1, float amp, float power = 2f)
+    {
+        int s = (int)(start * Rate), n = (int)(len * Rate);
+        float lp = 0f;
+        for (int i = 0; i < n && s + i < buf.Length; i++)
+        {
+            float t = i / (float)Rate;
+            float cut = Mathf.Lerp(cut0, cut1, i / (float)n);
+            lp += (Noise() - lp) * cut;
+            buf[s + i] += lp * amp * Env(t, len, 0.003f, power);
+        }
+    }
+
+    private static void Tone(float[] buf, float start, float len, float f, float amp)
+    {
+        Sweep(buf, start, len, f, f, amp, 0, 2.5f);
+        Sweep(buf, start, len, f * 2f, f * 2f, amp * 0.25f, 0, 3f);
+    }
+
+    private static float Hz(int semitonesFromA4) { return 440f * Mathf.Pow(2f, semitonesFromA4 / 12f); }
+
+    // ===================== 효과음 =====================
+
+    private static float[] Slash()
+    {
+        var b = Buf(0.28f);
+        NoiseBurst(b, 0f, 0.28f, 0.08f, 0.6f, 1.6f, 1.6f);
+        Sweep(b, 0f, 0.2f, 700f, 200f, 0.12f, 2);
+        return b;
+    }
+
+    private static float[] Shoot()
+    {
+        var b = Buf(0.25f);
+        Sweep(b, 0f, 0.2f, 1100f, 140f, 0.45f, 1, 2.5f);
+        Sweep(b, 0f, 0.12f, 500f, 90f, 0.4f, 0, 2f);
+        NoiseBurst(b, 0f, 0.05f, 0.9f, 0.4f, 0.5f);
+        return b;
+    }
+
+    private static float[] Hit()
+    {
+        var b = Buf(0.2f);
+        NoiseBurst(b, 0f, 0.12f, 0.7f, 0.2f, 0.9f, 3f);
+        Sweep(b, 0f, 0.18f, 180f, 60f, 0.7f, 0, 2.5f);
+        return b;
+    }
+
+    private static float[] EnemyDie()
+    {
+        var b = Buf(0.55f);
+        Sweep(b, 0f, 0.5f, 380f, 50f, 0.4f, 2, 1.5f);
+        Sweep(b, 0f, 0.5f, 190f, 40f, 0.4f, 0, 1.5f);
+        NoiseBurst(b, 0f, 0.4f, 0.5f, 0.05f, 0.5f, 2f);
+        return b;
+    }
+
+    private static float[] Hurt()
+    {
+        var b = Buf(0.3f);
+        Sweep(b, 0f, 0.28f, 420f, 90f, 0.4f, 1, 2f);
+        NoiseBurst(b, 0f, 0.15f, 0.5f, 0.1f, 0.4f);
+        return b;
+    }
+
+    private static float[] Pickup()
+    {
+        var b = Buf(0.35f);
+        Tone(b, 0f, 0.12f, Hz(3), 0.4f);
+        Tone(b, 0.07f, 0.25f, Hz(10), 0.45f);
+        return b;
+    }
+
+    private static float[] DoorOpen()
+    {
+        var b = Buf(1.1f);
+        NoiseBurst(b, 0f, 1.0f, 0.04f, 0.12f, 1.4f, 0.7f);
+        Sweep(b, 0f, 0.9f, 70f, 150f, 0.35f, 2, 0.8f);
+        Tone(b, 0.0f, 0.15f, Hz(-9), 0.3f);
+        Tone(b, 0.15f, 0.4f, Hz(-2), 0.3f);
+        return b;
+    }
+
+    private static float[] DoorDeny()
+    {
+        var b = Buf(0.35f);
+        Sweep(b, 0f, 0.12f, 150f, 140f, 0.35f, 1, 1.2f);
+        Sweep(b, 0.15f, 0.15f, 130f, 120f, 0.35f, 1, 1.2f);
+        return b;
+    }
+
+    private static float[] Click()
+    {
+        var b = Buf(0.07f);
+        Sweep(b, 0f, 0.05f, 1500f, 900f, 0.45f, 0, 2f);
+        return b;
+    }
+
+    private static float[] Switch()
+    {
+        var b = Buf(0.15f);
+        NoiseBurst(b, 0f, 0.05f, 0.9f, 0.5f, 0.5f);
+        Sweep(b, 0.04f, 0.1f, 500f, 900f, 0.25f, 3, 2f);
+        return b;
+    }
+
+    private static float[] Success()
+    {
+        var b = Buf(1.6f);
+        int[] notes = { -9, -5, -2, 3, 7 };   // C E G C' E'
+        for (int i = 0; i < notes.Length; i++) Tone(b, i * 0.14f, 0.9f, Hz(notes[i]), 0.35f);
+        return b;
+    }
+
+    private static float[] Fail()
+    {
+        var b = Buf(0.6f);
+        Tone(b, 0f, 0.3f, Hz(-5), 0.4f);
+        Tone(b, 0.2f, 0.4f, Hz(-10), 0.4f);
+        return b;
+    }
+
+    // ===================== 배경음 =====================
+    // kind 0 = 타이틀(느리고 맑음), 1 = 기지(조용한 우주), 2 = 전투(빠른 맥박)
+    // 4코드 x 4초 = 16초, 처음과 끝이 이어져서 끊김 없이 반복된다.
+
+    private static float[] Music(int kind)
+    {
+        float chordLen = kind == 2 ? 3.2f : 4f;
+        var b = Buf(chordLen * 4f);
+
+        // Am - F - C - G (A 단조), 반음 수는 A4 기준
+        int[][] chords =
+        {
+            new[] { -12, -9, -5 },   // A  C  E
+            new[] { -16, -12, -9 },  // F  A  C
+            new[] { -21, -17, -14 }, // C  E  G  (낮은 옥타브 느낌)
+            new[] { -19, -15, -12 }, // G  B  D
+        };
+        if (kind == 2) chords = new[] { new[] { -24, -21, -17 }, new[] { -28, -24, -21 }, new[] { -33, -29, -26 }, new[] { -31, -27, -24 } };
+
+        for (int c = 0; c < 4; c++)
+        {
+            float start = c * chordLen;
+            foreach (int semi in chords[c])
+            {
+                float f = Hz(semi);
+                PadNote(b, start, chordLen, f, kind == 2 ? 0.07f : 0.09f);
+                PadNote(b, start, chordLen, f * 1.004f, kind == 2 ? 0.05f : 0.06f);
+            }
+
+            if (kind == 0)
+            {
+                // 맑은 방울 소리 멜로디
+                int[] mel = { 12, 15, 19, 15, 17, 14, 12, 9 };
+                for (int i = 0; i < 4; i++) Bell(b, start + i * 1f, Hz(mel[(c * 2 + i) % mel.Length]), 0.16f);
+            }
+            else if (kind == 1)
+            {
+                // 아주 가끔 울리는 먼 방울 소리
+                Bell(b, start + 1.2f, Hz(chords[c][2] + 24), 0.1f);
+                Bell(b, start + 2.8f, Hz(chords[c][1] + 24), 0.08f);
+            }
+            else
+            {
+                // 전투: 낮은 맥박과 빠른 아르페지오
+                int steps = (int)(chordLen / 0.2f);
+                for (int i = 0; i < steps; i++)
+                {
+                    float t = start + i * 0.2f;
+                    if (i % 2 == 0) Sweep(b, t, 0.16f, 110f, 55f, 0.38f, 0, 3f);
+                    int note = chords[c][i % 3] + 24;
+                    Tone(b, t, 0.18f, Hz(note), 0.07f);
+                    if (i % 4 == 2) NoiseBurst(b, t, 0.08f, 0.9f, 0.6f, 0.1f);
+                }
+            }
+        }
+
+        // 크기를 맞춘다
+        float max = 0.001f;
+        for (int i = 0; i < b.Length; i++) max = Mathf.Max(max, Mathf.Abs(b[i]));
+        float g = 0.8f / max;
+        for (int i = 0; i < b.Length; i++) b[i] *= g;
+        return b;
+    }
+
+    // 코드 하나를 부드럽게 깔아 주는 소리. 시작과 끝이 0 이라 코드끼리 이어도 딸깍 소리가 안 난다.
+    private static void PadNote(float[] buf, float start, float len, float f, float amp)
+    {
+        int s = (int)(start * Rate), n = (int)(len * Rate);
+        for (int i = 0; i < n && s + i < buf.Length; i++)
+        {
+            float k = i / (float)n;
+            float env = Mathf.Sin(k * Mathf.PI);
+            env *= env;
+            float t = i / (float)Rate;
+            float v = Mathf.Sin(2f * Mathf.PI * f * t) + 0.3f * Mathf.Sin(4f * Mathf.PI * f * t);
+            buf[s + i] += v * amp * env;
+        }
+    }
+
+    private static void Bell(float[] buf, float start, float f, float amp)
+    {
+        Sweep(buf, start, 1.2f, f, f, amp, 0, 3f);
+        Sweep(buf, start, 0.6f, f * 2.76f, f * 2.76f, amp * 0.3f, 0, 3f);
+    }
+
+    // ===================== WAV 쓰기 =====================
+
+    private static void WriteWav(string path, float[] data)
+    {
+        using (var fs = new FileStream(path, FileMode.Create))
+        using (var w = new BinaryWriter(fs))
+        {
+            int bytes = data.Length * 2;
+            w.Write(new[] { 'R', 'I', 'F', 'F' });
+            w.Write(36 + bytes);
+            w.Write(new[] { 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ' });
+            w.Write(16);
+            w.Write((short)1);
+            w.Write((short)1);
+            w.Write(Rate);
+            w.Write(Rate * 2);
+            w.Write((short)2);
+            w.Write((short)16);
+            w.Write(new[] { 'd', 'a', 't', 'a' });
+            w.Write(bytes);
+            foreach (float f in data) w.Write((short)(Mathf.Clamp(f, -1f, 1f) * 32000f));
+        }
+    }
+}

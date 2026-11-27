@@ -113,6 +113,7 @@ public class ResourceDrop : MonoBehaviour
         InventoryManager inventory = InventoryManager.Instance;
         if (inventory != null) inventory.AddItem(itemId, amount);
 
+        Sfx.Play("pickup");
         Collected?.Invoke(itemId, amount);
         Destroy(gameObject);
     }

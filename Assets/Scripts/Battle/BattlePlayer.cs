@@ -173,6 +173,7 @@ public class BattlePlayer : MonoBehaviour
         }
 
         Vector3 dir = (target - origin).normalized;
+        Sfx.Play("shoot");
         BattleProjectile.Spawn(origin, dir, weapon.projectileSpeed, weapon.damage, weapon.sparkColor, transform);
     }
 
@@ -201,6 +202,7 @@ public class BattlePlayer : MonoBehaviour
     {
         if (weapons == null || weapons.Length == 0) return;
 
+        if (index != currentIndex && Time.timeSinceLevelLoad > 0.5f) Sfx.Play("weapon_switch");
         currentIndex = index;
         for (int i = 0; i < weapons.Length; i++)
         {
@@ -213,6 +215,7 @@ public class BattlePlayer : MonoBehaviour
     private IEnumerator SwingRoutine(Weapon weapon)
     {
         swingDirection = -swingDirection;   // 휘두를 때마다 좌우 번갈아
+        Sfx.Play("slash");
 
         // 몸도 같이 휘두른다 (좌우 번갈아 다른 동작)
         if (animator != null)
@@ -283,6 +286,7 @@ public class BattlePlayer : MonoBehaviour
 
     private void ApplyDamage(float amount)
     {
+        if (amount >= 1f) Sfx.Play("player_hurt");   // 산소 부족처럼 조금씩 닳는 것은 소리 없음
         if (PlayerStatus.Instance != null) PlayerStatus.Instance.ModifyHealth(-amount);
         else localHp = Mathf.Max(0f, localHp - amount);
 

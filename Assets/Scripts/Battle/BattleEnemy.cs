@@ -77,6 +77,8 @@ public class BattleEnemy : MonoBehaviour
         knockVelocity = away.normalized * 14f;
         knockTimer = 0.15f;
 
+        Sfx.Play3D(hp <= 0 ? "enemy_die" : "hit", transform.position);
+
         if (hp <= 0) Die();
     }
 

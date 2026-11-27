@@ -93,6 +93,7 @@ public class CipherPuzzle : MonoBehaviour
         {
             if (slotRoom[i] != i)
             {
+                Sfx.Play("fail");
                 SetMessage("틀렸어요. 다시 맞춰 보세요");
                 ClearSlots();
                 Refresh();
@@ -188,6 +189,7 @@ public class CipherPuzzle : MonoBehaviour
 
     private void Succeed()
     {
+        Sfx.Play("success");
         var words = new List<string>();
         foreach (RoomData room in rooms) words.Add(room.fragment);
 
