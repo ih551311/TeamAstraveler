@@ -14,6 +14,10 @@ public class LoadingScreen : MonoBehaviour
     [SerializeField] private CanvasGroup group;
     [SerializeField] private Image character;
     [SerializeField] private TextMeshProUGUI label;
+    [Tooltip("글자 뒤에 깔리는 그림자 글자 (글자가 배경에서 또렷하게 보이게)")]
+    [SerializeField] private TextMeshProUGUI shadowLabel;
+    [Tooltip("우주인 발밑 그림자")]
+    [SerializeField] private RectTransform footShadow;
     [Tooltip("걷는 동작 그림. 이 순서대로 돌아간다")]
     [SerializeField] private Sprite[] frames;
 
@@ -77,10 +81,18 @@ public class LoadingScreen : MonoBehaviour
         // 걸을 때마다 몸이 살짝 위아래로
         float bounce = Mathf.Abs(Mathf.Sin(animTime / frameSeconds * Mathf.PI / 2f)) * 10f;
         character.rectTransform.anchoredPosition = characterBasePos + new Vector2(0f, bounce);
-
         // 로딩중 . .. ...
         int dots = Mathf.FloorToInt(animTime / 0.4f) % 4;
-        label.text = "로딩중" + new string('.', dots);
+        string text = "로딩중" + new string('.', dots);
+        label.text = text;
+        if (shadowLabel != null) shadowLabel.text = text;
+
+        // 발밑 그림자: 몸이 뜰수록 작고 옅어진다
+        if (footShadow != null)
+        {
+            float k = 1f - bounce / 10f * 0.25f;
+            footShadow.localScale = new Vector3(k, k, 1f);
+        }
     }
 
     private IEnumerator Run(string sceneName)
