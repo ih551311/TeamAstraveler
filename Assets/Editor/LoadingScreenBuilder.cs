@@ -39,11 +39,11 @@ public static class LoadingScreenBuilder
         root.AddComponent<GraphicRaycaster>();
         var group = root.AddComponent<CanvasGroup>();
 
-        // 배경: 타이틀 그림 (화면 전체)
+        // 배경: 별이 가득한 우주 그림 (화면 전체)
         var bg = Child("Background", root.transform);
         Stretch(bg);
         var bgImg = bg.gameObject.AddComponent<Image>();
-        bgImg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/2D Illustration/Title/Title.png");
+        bgImg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/2D Illustration/Title/a.jpg");
         bgImg.color = bgImg.sprite != null ? Color.white : new Color(0.03f, 0.05f, 0.09f, 1f);
         bgImg.raycastTarget = true;
 
@@ -58,7 +58,9 @@ public static class LoadingScreenBuilder
 
         // 걷는 우주인 (그림이 왼쪽을 보고 있어서 좌우를 뒤집어 오른쪽으로 걷게 한다)
         var ch = Child("Character", root.transform);
-        PlaceCorner(ch, new Vector2(-480, 55), new Vector2(180, 180), new Vector2(1f, 0f));
+        PlaceCorner(ch, new Vector2(-570, 145), new Vector2(180, 180), new Vector2(1f, 0f));
+        ch.pivot = new Vector2(0.5f, 0.5f);   // 가운데를 기준으로 뒤집어야 제자리에 남는다
+        ch.anchoredPosition = new Vector2(-570, 145);
         ch.localScale = new Vector3(-1f, 1f, 1f);
         var chImg = ch.gameObject.AddComponent<Image>();
         chImg.sprite = frames[0];
