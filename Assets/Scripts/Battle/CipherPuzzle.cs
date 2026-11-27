@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 암호 풀기. 모은 글자 조각(방 7개)을 7칸에 순서대로 채워 제출하면 문장이 완성된다.
+/// 암호 풀기. 모은 글자(방 7개에 한 글자씩)를 7칸에 순서대로 채워 제출하면 단어가 완성된다.
 /// 화면은 Canvas에 만들어 둔 버튼과 글자를 연결해서 쓴다.
 /// 조각 글자와 순서는 RoomData 에셋(order, fragment)에서 바꾼다.
 /// </summary>
@@ -21,8 +21,8 @@ public class CipherPuzzle : MonoBehaviour
     [SerializeField] private TextMeshProUGUI successText;
 
     [Header("문제 안내 (정답을 어떻게 찾는지 알려 주는 글)")]
-    [SerializeField] private string hintMessage = "방에서 본 단어로 올바른 문장을 만드세요";
-    [SerializeField] private string successNote = "문장을 완성했어요";
+    [SerializeField] private string hintMessage = "방에서 모은 글자 7개로 영어 단어를 만드세요 (뜻: 올바른)";
+    [SerializeField] private string successNote = "단어를 완성했어요";
 
     [Header("끝나면 돌아갈 씬")]
     [SerializeField] private string titleSceneName = "Main";
@@ -88,10 +88,10 @@ public class CipherPuzzle : MonoBehaviour
             }
         }
 
-        // 칸 번호와 방의 order가 모두 같으면 정답
+        // 칸마다 놓은 글자가 정답(order 순서) 글자와 같으면 정답. 같은 글자(R, C)끼리는 자리가 바뀌어도 된다.
         for (int i = 0; i < count; i++)
         {
-            if (slotRoom[i] != i)
+            if (rooms[slotRoom[i]].fragment != rooms[i].fragment)
             {
                 Sfx.Play("fail");
                 SetMessage("틀렸어요. 다시 맞춰 보세요");
@@ -193,7 +193,7 @@ public class CipherPuzzle : MonoBehaviour
         var words = new List<string>();
         foreach (RoomData room in rooms) words.Add(room.fragment);
 
-        if (successText != null) successText.text = "암호 해독 성공!\n\n" + string.Join("  ", words) + "\n\n" + successNote;
+        if (successText != null) successText.text = "암호 해독 성공!\n\n" + string.Join(" ", words) + "\n\n" + successNote;
         if (successPanel != null) successPanel.SetActive(true);
     }
 

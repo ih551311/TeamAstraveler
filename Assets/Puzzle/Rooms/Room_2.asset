@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Room_2
   m_EditorClassIdentifier: Assembly-CSharp::RoomData
   roomId: Room2
-  displayName: "\uC870\uAC01\uC758 \uBC29"
-  fragment: "\uC870\uAC01"
+  displayName: "2\uBC88 \uBC29"
+  fragment: T
   order: 6
   requirements:
   - itemId: MAT_002

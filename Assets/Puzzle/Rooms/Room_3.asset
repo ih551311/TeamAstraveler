@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Room_3
   m_EditorClassIdentifier: Assembly-CSharp::RoomData
   roomId: Room3
-  displayName: "\uC6B0\uB9AC\uB294\uC758 \uBC29"
-  fragment: "\uC6B0\uB9AC\uB294"
+  displayName: "3\uBC88 \uBC29"
+  fragment: C
   order: 0
   requirements:
   - itemId: MAT_003
