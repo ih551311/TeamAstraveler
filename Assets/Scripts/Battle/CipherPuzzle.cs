@@ -21,8 +21,8 @@ public class CipherPuzzle : MonoBehaviour
     [SerializeField] private TextMeshProUGUI successText;
 
     [Header("문제 안내 (정답을 어떻게 찾는지 알려 주는 글)")]
-    [SerializeField] private string hintMessage = "태양에서 가까운 순서대로 행성을 놓으세요";
-    [SerializeField] private string successNote = "태양계를 완성했어요";
+    [SerializeField] private string hintMessage = "방에서 본 단어로 올바른 문장을 만드세요";
+    [SerializeField] private string successNote = "문장을 완성했어요";
 
     [Header("끝나면 돌아갈 씬")]
     [SerializeField] private string titleSceneName = "Main";
