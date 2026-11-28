@@ -104,7 +104,7 @@ public static class LoadingScreenBuilder
         rt.sizeDelta = new Vector2(320f, 110f);
         var tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
         tmp.font = font;
-        tmp.text = "로딩중...";
+        tmp.text = "로딩 중...";
         tmp.fontSize = 70;
         tmp.alignment = TextAlignmentOptions.Left;
         tmp.color = color;

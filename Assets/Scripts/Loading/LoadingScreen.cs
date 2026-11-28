@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 씬을 옮길 때 나오는 로딩 화면. "로딩중..." 글자 옆에서 2D 우주인이 걷는다.
+/// 씬을 옮길 때 나오는 로딩 화면. "로딩 중..." 글자 옆에서 2D 우주인이 걷는다.
 /// 씬을 옮길 때는 SceneManager.LoadScene 대신 LoadingScreen.Load("씬이름")을 쓴다.
 /// 화면은 Canvas로 만들어 둔 프리팹(Resources/UI/LoadingScreen)을 쓴다. (Tools > 로딩 화면 만들기)
 /// </summary>
@@ -83,7 +83,7 @@ public class LoadingScreen : MonoBehaviour
         character.rectTransform.anchoredPosition = characterBasePos + new Vector2(0f, bounce);
         // 로딩중 . .. ...
         int dots = Mathf.FloorToInt(animTime / 0.4f) % 4;
-        string text = "로딩중" + new string('.', dots);
+        string text = "로딩 중" + new string('.', dots);
         label.text = text;
         if (shadowLabel != null) shadowLabel.text = text;
 
