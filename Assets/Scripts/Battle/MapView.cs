@@ -1,9 +1,9 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
-/// 중앙 모니터의 지도 화면. 위에서 찍어 둔 달 지도 위에 내 위치(화살표), 기지, 적이 나오는 곳(빨간 점)을 보여 준다.
+/// 중앙 모니터의 지도 화면. 위에서 찍어 둔 달 지도 위에 내 위치(화살표)와 기지를 보여 주고, 가 보지 않은 곳은 어둡게 가린다.
 /// 지도는 위쪽이 북쪽(+z)이고, 화살표는 카메라가 보는 방향을 가리킨다.
 /// 화면(그림, 표시)은 MapSetup 도구가 Canvas에 만들어 둔 것을 연결해서 쓴다.
 /// </summary>
@@ -13,22 +13,55 @@ public class MapView : MonoBehaviour
     [SerializeField] private RectTransform mapRect;
     [SerializeField] private RectTransform playerMarker;
     [SerializeField] private RectTransform baseMarker;
-    [SerializeField] private RectTransform dotTemplate;
     [SerializeField] private TextMeshProUGUI infoText;
+    [Tooltip("가 보지 않은 곳을 어둡게 덮는 그림")]
+    [SerializeField] private RawImage fogImage;
 
     [Header("지도가 덮는 범위 (가운데에서 한쪽으로 몇 칸인지)")]
     [SerializeField] private float worldHalfSize = 900f;
     [Tooltip("기지 표시의 실제 크기(칸)")]
     [SerializeField] private float baseWorldSize = 206f;
 
-    private readonly List<RectTransform> dots = new List<RectTransform>();
     private Transform player;
     private Camera cam;
 
+    private Texture2D fogTexture;
+    private Color32[] fogPixels;
+
     private void OnEnable()
     {
-        BuildDots();
+        RefreshFog();
         PlaceBase();
+    }
+
+    private void OnDestroy()
+    {
+        if (fogTexture != null) Destroy(fogTexture);
+    }
+
+    // 가 본 곳은 투명하게, 안 가 본 곳은 어둡게 덮는다 (256 x 256 그림을 부드럽게 늘려서 가장자리가 자연스럽다)
+    private void RefreshFog()
+    {
+        if (fogImage == null) return;
+
+        int n = MapFog.Size;
+        if (fogTexture == null)
+        {
+            fogTexture = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            fogPixels = new Color32[n * n];
+            fogImage.texture = fogTexture;
+        }
+
+        byte[] cells = MapFog.Cells;
+        Color32 hidden = new Color32(4, 7, 11, 246);
+        Color32 seen = new Color32(4, 7, 11, 0);
+        for (int i = 0; i < fogPixels.Length; i++) fogPixels[i] = cells[i] != 0 ? seen : hidden;
+        fogTexture.SetPixels32(fogPixels);
+        fogTexture.Apply(false);
     }
 
     private Vector2 ToMap(Vector3 world)
@@ -44,25 +77,6 @@ public class MapView : MonoBehaviour
         baseMarker.anchoredPosition = Vector2.zero;
         float size = Mathf.Max(14f, baseWorldSize * s);
         baseMarker.sizeDelta = new Vector2(size, size);
-    }
-
-    // 적 스포너 자리마다 빨간 점을 놓는다 (스포너가 바뀌었을 수 있어서 열 때마다 다시 만든다)
-    private void BuildDots()
-    {
-        BattleSpawner[] spawners = FindObjectsByType<BattleSpawner>(FindObjectsSortMode.None);
-        while (dots.Count < spawners.Length)
-        {
-            RectTransform d = Instantiate(dotTemplate, dotTemplate.parent);
-            d.gameObject.SetActive(true);
-            dots.Add(d);
-        }
-        for (int i = 0; i < dots.Count; i++)
-        {
-            bool has = i < spawners.Length;
-            dots[i].gameObject.SetActive(has);
-            if (has) dots[i].anchoredPosition = ToMap(spawners[i].transform.position);
-        }
-        if (dotTemplate != null) dotTemplate.gameObject.SetActive(false);
     }
 
     private void Update()

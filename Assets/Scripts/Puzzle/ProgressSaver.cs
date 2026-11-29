@@ -22,6 +22,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
     {
         public int version = 1;
         public List<string> fragments = new List<string>();
+        public string fog;   // 지도에서 가 본 곳 (MapFog)
     }
 
     public string SaveKey => "progress";
@@ -43,6 +44,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         SaveManager.Instance.Register(this);
 
         FragmentCollection.OnChanged += MarkDirty;
+        MapFog.Changed += MarkDirty;
         EventBus.Subscribe<InventoryChangedEvent>(OnInventoryChanged);
         SceneManager.sceneUnloaded += OnSceneUnloaded;
     }
@@ -50,6 +52,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
     protected override void OnDestroy()
     {
         FragmentCollection.OnChanged -= MarkDirty;
+        MapFog.Changed -= MarkDirty;
         EventBus.Unsubscribe<InventoryChangedEvent>(OnInventoryChanged);
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         base.OnDestroy();
@@ -98,6 +101,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
     {
         SaveManager.Instance.DeleteSave();
         FragmentCollection.Clear();
+        MapFog.Clear();
         if (InventoryManager.Instance != null) InventoryManager.Instance.Clear();
         TutorialGuide.ResetDone();   // 새로 시작하면 안내창이 다시 뜬다
 
@@ -110,6 +114,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
     {
         var state = new State();
         foreach (string id in FragmentCollection.Ids) state.fragments.Add(id);
+        state.fog = MapFog.ExploredCount > 0 ? MapFog.Encode() : "";
         return JsonUtility.ToJson(state);
     }
 
@@ -119,5 +124,6 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         if (state == null) return;
 
         FragmentCollection.SetAll(state.fragments);
+        MapFog.Decode(state.fog);
     }
 }

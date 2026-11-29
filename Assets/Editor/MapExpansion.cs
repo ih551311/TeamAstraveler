@@ -342,14 +342,6 @@ public static class MapExpansion
                     Px(px, x, y, border ? new Color(1f, 0.85f, 0.2f, 1f) : new Color(1f, 0.85f, 0.2f, 0.18f));
                 }
         });
-        Sprite dot = MakeSprite("MapEnemy", px =>
-        {
-            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
-                {
-                    float d = Mathf.Sqrt((x - 31.5f) * (x - 31.5f) + (y - 31.5f) * (y - 31.5f));
-                    if (d <= 30f) Px(px, x, y, d <= 22f ? new Color(1f, 0.25f, 0.2f) : new Color(0.1f, 0.02f, 0.02f));
-                }
-        });
 
         Transform canvas = GameObject.Find("Canvas").transform;
         Transform exOld = canvas.Find("MapPanel");
@@ -374,9 +366,7 @@ public static class MapExpansion
         mapRt.gameObject.AddComponent<Outline>().effectColor = new Color(0.3f, 0.85f, 1f, 0.6f);
 
         RectTransform baseM = Img(mapRt, "BaseMarker", square, Color.white, Vector2.zero, new Vector2(40f, 40f));
-        RectTransform dotT = Img(mapRt, "EnemyDot", dot, Color.white, Vector2.zero, new Vector2(12f, 12f));
         RectTransform player = Img(mapRt, "PlayerMarker", arrow, Color.white, Vector2.zero, new Vector2(30f, 30f));
-        dotT.gameObject.SetActive(false);
 
         // 오른쪽: 내 위치와 범례
         TextMeshProUGUI info = Txt(panel.transform, "Info", font, "", 28, Color.white, TextAlignmentOptions.TopLeft, 380f, 255f, 300f, 130f);
@@ -385,8 +375,6 @@ public static class MapExpansion
         Txt(panel.transform, "LegendPlayerText", font, "나 (바라보는 쪽)", 24, Color.white, TextAlignmentOptions.Left, 290f + 125f, 130f, 250f, 36f);
         Img(panel.transform, "LegendBase", square, Color.white, new Vector2(260f, 80f), new Vector2(28f, 28f));
         Txt(panel.transform, "LegendBaseText", font, "기지", 24, Color.white, TextAlignmentOptions.Left, 290f + 125f, 80f, 250f, 36f);
-        Img(panel.transform, "LegendEnemy", dot, Color.white, new Vector2(260f, 30f), new Vector2(22f, 22f));
-        Txt(panel.transform, "LegendEnemyText", font, "적이 나오는 곳", 24, Color.white, TextAlignmentOptions.Left, 290f + 125f, 30f, 250f, 36f);
         TextMeshProUGUI north = Txt(panel.transform, "NorthText", font, "지도의 위쪽이 북쪽이에요.\n기지 문은 북쪽에 있어요.", 22, new Color(0.65f, 0.8f, 0.85f), TextAlignmentOptions.TopLeft, 380f, -60f, 300f, 100f);
         north.enableWordWrapping = true;
 
@@ -402,7 +390,6 @@ public static class MapExpansion
         vso.FindProperty("mapRect").objectReferenceValue = mapRt;
         vso.FindProperty("playerMarker").objectReferenceValue = player;
         vso.FindProperty("baseMarker").objectReferenceValue = baseM;
-        vso.FindProperty("dotTemplate").objectReferenceValue = dotT;
         vso.FindProperty("infoText").objectReferenceValue = info;
         vso.ApplyModifiedPropertiesWithoutUndo();
 
@@ -433,6 +420,44 @@ public static class MapExpansion
         EditorSceneManager.MarkSceneDirty(panel.scene);
         EditorSceneManager.SaveScene(panel.scene);
         AssetDatabase.SaveAssets();
+        return sb.ToString();
+    }
+
+    // ===================== 7단계: 안 가 본 곳을 가리는 안개 =====================
+
+    public static string Step7_Fog()
+    {
+        StringBuilder sb = new StringBuilder();
+        Transform canvas = GameObject.Find("Canvas").transform;
+        Transform panel = canvas.Find("MapPanel");
+        Transform mapRt = panel.Find("Map");
+
+        Transform oldFog = mapRt.Find("Fog");
+        if (oldFog != null) Object.DestroyImmediate(oldFog.gameObject);
+
+        GameObject go = new GameObject("Fog", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+        go.transform.SetParent(mapRt, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+        go.GetComponent<RawImage>().raycastTarget = false;
+        go.transform.SetSiblingIndex(0);   // 지도 그림 바로 위, 표시들 아래
+
+        SerializedObject so = new SerializedObject(panel.GetComponent<MapView>());
+        so.FindProperty("fogImage").objectReferenceValue = go.GetComponent<RawImage>();
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        // 안내 글자
+        Transform north = panel.Find("NorthText");
+        TextMeshProUGUI t = north.GetComponent<TextMeshProUGUI>();
+        t.text = "지도의 위쪽이 북쪽이에요.\n기지 문은 북쪽에 있어요.\n가 본 곳만 지도에 밝혀져요.";
+
+        // 플레이어에 길잡이 붙이기
+        GameObject player = GameObject.FindWithTag("Player");
+        if (player.GetComponent<MapFogTracker>() == null) player.AddComponent<MapFogTracker>();
+
+        sb.AppendLine("안개와 길잡이 만듦");
+        EditorSceneManager.MarkSceneDirty(panel.gameObject.scene);
+        EditorSceneManager.SaveScene(panel.gameObject.scene);
         return sb.ToString();
     }
 
