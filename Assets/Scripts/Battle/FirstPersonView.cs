@@ -139,6 +139,11 @@ public class FirstPersonView : MonoBehaviour
         // 손에 든 무기 크기
         if (weaponMount != null) weaponMount.localScale = firstPerson ? thirdWeaponScale * weaponScale : thirdWeaponScale;
 
+        // 1인칭에서는 손에 든 무기의 그림자도 없앤다 (3인칭에서는 다시 켠다)
+        if (weaponMount != null)
+            foreach (Renderer r in weaponMount.GetComponentsInChildren<Renderer>(true))
+                if (!(r is TrailRenderer)) r.shadowCastingMode = firstPerson ? ShadowCastingMode.Off : ShadowCastingMode.On;
+
         // 몸은 숨기고 그림자도 없앤다 (1인칭에서 벽에 네모난 몸 그림자가 어색하게 비치지 않게)
         ShadowCastingMode mode = firstPerson ? ShadowCastingMode.Off : ShadowCastingMode.On;
         if (bodyRenderers != null)
@@ -156,7 +161,12 @@ public class FirstPersonView : MonoBehaviour
         if (shoulder != null) shoulder.enabled = true;
         if (controller != null) controller.FaceCameraYaw = false;
         if (cam != null) { cam.nearClipPlane = thirdNear; cam.fieldOfView = thirdFov; }
-        if (weaponMount != null) weaponMount.localScale = thirdWeaponScale;
+        if (weaponMount != null)
+        {
+            weaponMount.localScale = thirdWeaponScale;
+            foreach (Renderer r in weaponMount.GetComponentsInChildren<Renderer>(true))
+                if (!(r is TrailRenderer)) r.shadowCastingMode = ShadowCastingMode.On;
+        }
         if (bodyRenderers != null)
             foreach (Renderer r in bodyRenderers) if (r != null) { r.forceRenderingOff = false; r.shadowCastingMode = ShadowCastingMode.On; }
     }
