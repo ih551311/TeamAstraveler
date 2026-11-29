@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class CursorLocker : MonoBehaviour
 {
-    private static readonly string[] LockScenes = { "MoonBaseScene", "TestScene", "LunarBattleScene" };
+    private static readonly string[] LockScenes = { "MoonBaseScene" };
 
     /// <summary>커서 상태가 마지막으로 바뀐 프레임 (카메라가 이때의 마우스 튐을 무시하는 데 쓴다)</summary>
     public static int LastChangeFrame { get; private set; } = -100;
@@ -50,6 +50,7 @@ public class CursorLocker : MonoBehaviour
     public static bool IsUiBlocking =>
         LoadingScreen.IsLoading
         || MonitorMenu.IsOpen
+        || InventoryScreen.IsOpen
         || TutorialGuide.IsOpen
         || PauseMenu.IsPaused
         || HotbarUI.IsCursorFree;

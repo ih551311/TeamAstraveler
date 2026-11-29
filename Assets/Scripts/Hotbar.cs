@@ -9,16 +9,26 @@ public class Hotbar : MonoBehaviour
     [SerializeField] private int slotCount = 9;
     [SerializeField] private bool debugLog = true;           // 핫바 UI 확인용 Console 로그
 
+    [Header("인벤토리 (Tab) 칸")]
+    [Tooltip("핫바 아래에 더 있는 칸 수. 핫바 10칸 + 이 칸 수가 가방 전체 크기다")]
+    [SerializeField] private int storageSlots = 30;
+    [Tooltip("게임을 켜면 핫바 앞쪽 칸에 처음부터 들어 있는 아이템(무기). 개수와 상관없이 늘 있다")]
+    [SerializeField] private string[] startItems = { "WPN_SWORD", "WPN_GUN" };
+
     [Header("연결")]
     [SerializeField] private PlayerItemInteraction itemInteraction;
 
-    private string[] slots;                                  // 칸마다 아이템 id (빈 칸은 null)
+    private string[] slots;                                  // 칸마다 아이템 id (빈 칸은 null). 앞쪽 slotCount칸이 핫바, 나머지는 인벤토리
     private int selectedIndex = 0;
     private string lastHeldId = null;
 
-    public int SlotCount => slotCount;
+    public int SlotCount => slotCount;                       // 핫바 칸 수
+    public int TotalSlots => slots.Length;                   // 핫바 + 인벤토리 칸 수
     public int SelectedIndex => selectedIndex;
-    public string GetSlotItemId(int index) => slots[index];
+    public string GetSlotItemId(int index) => (index >= 0 && index < slots.Length) ? slots[index] : null;
+
+    /// <summary>무기 아이템 id인가 (무기는 가방(InventoryManager)이 아니라 칸에만 있고 개수와 상관없이 늘 있다)</summary>
+    public static bool IsWeaponId(string id) => !string.IsNullOrEmpty(id) && id.StartsWith("WPN_");
 
     // 핫바 UI가 구독해서 화면을 갱신할 수 있다
     public event Action OnHotbarChanged;
@@ -26,7 +36,10 @@ public class Hotbar : MonoBehaviour
     private void Awake()
     {
         slotCount = Mathf.Max(1, slotCount);
-        slots = new string[slotCount];
+        slots = new string[slotCount + Mathf.Max(0, storageSlots)];
+
+        if (startItems != null)
+            for (int i = 0; i < startItems.Length && i < slots.Length; i++) slots[i] = startItems[i];
 
         if (itemInteraction == null)
             itemInteraction = FindAnyObjectByType<PlayerItemInteraction>();
@@ -62,7 +75,7 @@ public class Hotbar : MonoBehaviour
     {
         if (a == b) return;
         if (a < 0 || b < 0) return;
-        if (a >= slotCount || b >= slotCount) return;
+        if (a >= slots.Length || b >= slots.Length) return;
 
         string temp = slots[a];
         slots[a] = slots[b];
@@ -141,7 +154,7 @@ public class Hotbar : MonoBehaviour
         // 1. 다 쓴 아이템의 칸을 비운다
         for (int i = 0; i < slots.Length; i++)
         {
-            if (string.IsNullOrEmpty(slots[i])) continue;
+            if (string.IsNullOrEmpty(slots[i]) || IsWeaponId(slots[i])) continue;   // 무기는 다 쓰는 게 아니라서 그대로 둔다
 
             if (inventory.GetCount(slots[i]) <= 0)
             {
@@ -150,7 +163,7 @@ public class Hotbar : MonoBehaviour
             }
         }
 
-        // 2. 핫바에 없는 새 아이템을 첫 번째 빈 칸에 넣는다
+        // 2. 칸에 없는 새 아이템을 첫 번째 빈 칸에 넣는다 (핫바가 먼저, 그다음 인벤토리)
         foreach (ItemStack stack in inventory.Stacks)
         {
             if (stack.count <= 0 || IsInHotbar(stack.itemId)) continue;

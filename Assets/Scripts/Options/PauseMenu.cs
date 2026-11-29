@@ -61,6 +61,7 @@ public class PauseMenu : MonoBehaviour
         {
             // 모니터 메뉴가 열려 있거나 방금 ESC로 닫았으면 일시정지를 열지 않는다
             if (MonitorMenu.IsOpen || MonitorMenu.LastCloseFrame == Time.frameCount) return;
+            if (InventoryScreen.IsOpen || InventoryScreen.LastCloseFrame == Time.frameCount) return;
             if (TutorialGuide.IsOpen || TutorialGuide.LastCloseFrame == Time.frameCount) return;
             Pause();
         }

@@ -18,8 +18,6 @@ public class SceneMusic : MonoBehaviour
         {
             case "Main": return "bgm_title";
             case "MoonBaseScene": return "bgm_hub";   // 아래 Update에서 기지 안/밖에 따라 바꾼다
-            case "TestScene": return "bgm_hub";
-            case "LunarBattleScene": return "bgm_battle";
             default: return null;
         }
     }

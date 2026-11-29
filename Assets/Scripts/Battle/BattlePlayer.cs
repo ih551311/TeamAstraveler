@@ -15,6 +15,8 @@ public class BattlePlayer : MonoBehaviour
     public class Weapon
     {
         public string displayName = "무기";
+        [Tooltip("핫바에서 이 아이템 id를 고르면 이 무기를 든다 (ItemDatabase에 있는 id)")]
+        public string itemId;
         [Tooltip("손에 쥐여 보일 모델 (WeaponMount 아래에 둔다)")]
         public Transform model;
         [Tooltip("휘두를 때 빛 궤적이 남는 끝 위치 (모델 자식)")]
@@ -65,7 +67,7 @@ public class BattlePlayer : MonoBehaviour
     public float Hp => PlayerStatus.Instance != null ? PlayerStatus.Instance.CurrentHealth : localHp;
     public float MaxHp => PlayerStatus.Instance != null ? PlayerStatus.Instance.MaxHealth : maxHp;
     public bool IsDead { get; private set; }
-    public Weapon CurrentWeapon => (weapons != null && weapons.Length > 0) ? weapons[currentIndex] : null;
+    public Weapon CurrentWeapon => (weapons != null && currentIndex >= 0 && currentIndex < weapons.Length) ? weapons[currentIndex] : null;
 
     /// <summary>손에 든 무기를 담은 오브젝트 (1인칭에서 크기를 줄이는 데 쓴다)</summary>
     public Transform WeaponMount => weaponMount;
@@ -119,14 +121,36 @@ public class BattlePlayer : MonoBehaviour
         rb.MoveRotation(Quaternion.LookRotation(forward.normalized, Vector3.up));
     }
 
+    private Hotbar hotbar;
+    private string lastHotbarItem = "\u0001";
+
     private void Start()
     {
-        SelectWeapon(0);
+        hotbar = GetComponent<Hotbar>();
+        SyncWeaponWithHotbar();
     }
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;    }
+        if (Instance == this) Instance = null;
+    }
+
+    // 핫바에서 고른 칸의 아이템이 무기면 그 무기를 든다. 무기가 아니거나 빈 칸이면 맨손(공격 못 함).
+    private void SyncWeaponWithHotbar()
+    {
+        if (hotbar == null) return;
+
+        string id = hotbar.GetSlotItemId(hotbar.SelectedIndex) ?? "";
+        if (id == lastHotbarItem) return;
+        lastHotbarItem = id;
+
+        int index = -1;
+        if (weapons != null)
+            for (int i = 0; i < weapons.Length; i++)
+                if (!string.IsNullOrEmpty(weapons[i].itemId) && weapons[i].itemId == id) { index = i; break; }
+
+        SelectWeapon(index);
+    }
 
     // 기지 안에서는 무기를 들지 않고(보이지 않고) 공격도 못 한다
     private OxygenSystem oxygenSystem;
@@ -137,22 +161,23 @@ public class BattlePlayer : MonoBehaviour
         if (IsDead) return;
 
         if (oxygenSystem == null) oxygenSystem = GetComponent<OxygenSystem>();
-        if (InBase)
+        SyncWeaponWithHotbar();
+
+        // 손에 든 무기가 없거나(맨손) 기지 안이면 무기가 보이지 않고 공격도 못 한다
+        bool armed = CurrentWeapon != null && !InBase;
+        if (weaponMount != null && weaponMount.gameObject.activeSelf != armed) weaponMount.gameObject.SetActive(armed);
+        if (!armed)
         {
-            if (weaponMount != null && weaponMount.gameObject.activeSelf) weaponMount.gameObject.SetActive(false);
             aimUntil = -1f;
             if (animator != null && hasAim) animator.SetBool("Aim", false);
             return;
         }
-        if (weaponMount != null && !weaponMount.gameObject.activeSelf) weaponMount.gameObject.SetActive(true);
 
         // 총을 쏘는 동안은 팔을 앞으로 뻗은 조준 자세를 유지한다
         if (animator != null && hasAim)
             animator.SetBool("Aim", CurrentWeapon != null && CurrentWeapon.ranged && Time.time <= aimUntil);
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard[Key.Q].wasPressedThisFrame && weapons != null && weapons.Length > 1)
-            SelectWeapon((currentIndex + 1) % weapons.Length);
+        if (InventoryScreen.IsOpen) return;   // 인벤토리를 열어 둔 동안은 공격하지 않는다
 
         Mouse mouse = Mouse.current;
         Weapon weapon = CurrentWeapon;
@@ -238,7 +263,7 @@ public class BattlePlayer : MonoBehaviour
         if (weapons == null || weapons.Length == 0) return;
 
         if (index != currentIndex && Time.timeSinceLevelLoad > 0.5f) Sfx.Play("weapon_switch");
-        currentIndex = index;
+        currentIndex = index;   // -1이면 맨손
         for (int i = 0; i < weapons.Length; i++)
         {
             if (weapons[i].model != null) weapons[i].model.gameObject.SetActive(i == index);

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16d03da4987897048b8a2cafe4b25179, type: 3}
+  m_Name: Item_WPN_GUN
+  m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemData
+  id: WPN_GUN
+  displayName: "\uBB34\uC911\uB825 \uD50C\uB77C\uC988\uB9C8 \uCEE4\uD130"
+  description: 
+  icon: {fileID: -1059500733945998067, guid: dbcef4f5af9f97a4d8e4e82e3b0e9255, type: 3}
+  type: 1
+  maxStack: 1

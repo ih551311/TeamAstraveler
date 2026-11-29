@@ -126,7 +126,6 @@ public class BattleManager : MonoBehaviour
     {
         // 기지 안에서는 전투용 화면(무기 이름, 처치 수, 조준점)을 숨긴다
         bool inBase = InBase;
-        if (weaponText != null && weaponText.gameObject.activeSelf == inBase) weaponText.gameObject.SetActive(!inBase);
         if (killText != null && killText.gameObject.activeSelf == inBase) killText.gameObject.SetActive(!inBase);
         if (inBase && crosshair != null && crosshair.activeSelf) crosshair.SetActive(false);
         else if (!inBase) RefreshCrosshair();
@@ -273,8 +272,8 @@ public class BattleManager : MonoBehaviour
 
         if (killText != null) killText.text = "처치 " + kills;
 
-        if (weaponText != null && player != null && player.CurrentWeapon != null)
-            weaponText.text = "무기  " + player.CurrentWeapon.displayName + "   (Q 바꾸기)";
+        // 들고 있는 무기 이름은 핫바가 칸을 고를 때 보여 준다
+        if (weaponText != null) weaponText.gameObject.SetActive(false);
 
         RefreshCrosshair();
     }
