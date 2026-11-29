@@ -46,16 +46,21 @@ public static class BaseShellSetup
         gate.transform.position = new Vector3(GateX, Floor, GateZ);
         BaseGate gateScript = gate.AddComponent<BaseGate>();
 
-        float leafW = 9f, leafH = OpenTop - Floor + 0.15f, leafT = 1f;
+        // 문짝은 문 구멍 윗변보다 0.55 높게 만들어서, 밖에서 올려다봐도 문짝과 벽 사이 틈으로 뒤쪽이 보이지 않게 한다
+        float leafW = 9f, leafH = OpenTop - Floor + 0.55f, leafT = 1f;
         Transform left = MakeLeaf("LeftLeaf", gate.transform, -leafW * 0.5f, leafW, leafH, leafT, steel, dark, hazard, cyan, true);
         Transform right = MakeLeaf("RightLeaf", gate.transform, leafW * 0.5f, leafW, leafH, leafT, steel, dark, hazard, cyan, false);
 
-        // 문 위 상태등
+        // 문 통로 안쪽을 깨끗한 판으로 덮는다. 원래 건물 모델의 문틀 면이 겹쳐 있어서(같은 자리에 면이 두 개)
+        // 지글지글 깨져 보이던 것을 가린다. 판은 원래 면보다 0.05 안쪽에 둔다.
+        BuildGateFrame(gate.transform, steel, cyan);
+
+        // 문 위 상태등: 안쪽 벽면에 붙여서, 밖에서는 문짝에 가려 보이지 않게 한다
         GameObject light = GameObject.CreatePrimitive(PrimitiveType.Cube);
         light.name = "StatusLight";
         Object.DestroyImmediate(light.GetComponent<Collider>());
         light.transform.SetParent(gate.transform, false);
-        light.transform.localPosition = new Vector3(0f, leafH + 0.6f, -0.9f);
+        light.transform.localPosition = new Vector3(0f, leafH + 0.9f, -0.26f);
         light.transform.localScale = new Vector3(4.5f, 0.5f, 0.5f);
         light.GetComponent<MeshRenderer>().sharedMaterial = status;
         light.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -131,6 +136,39 @@ public static class BaseShellSetup
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
         return sb.ToString();
+    }
+
+    // 문 통로(벽 두께 z 96.67 ~ 102.86, 구멍 x -8.25 ~ 8.3, 높이 7.5 ~ 19.75) 안쪽 면을 덮는 판
+    private const float GateOuterZ = 102.86f;
+    private const float GateLeftX = -8.25f, GateRightX = 8.3f;
+
+    private static void BuildGateFrame(Transform gate, Material steel, Material cyan)
+    {
+        GameObject frame = new GameObject("Frame");
+        frame.transform.SetParent(gate, false);
+
+        float depth = GateOuterZ - GateZ;                    // 통로 길이
+        float zc = depth * 0.5f;                             // 통로 가운데(문 기준)
+        float h = OpenTop - Floor;                           // 구멍 높이
+        float lx = GateLeftX - GateX + 0.05f, rx = GateRightX - GateX - 0.05f;
+        float width = GateRightX - GateLeftX;
+
+        Cube("JambL", frame.transform, new Vector3(lx, h * 0.5f, zc), new Vector3(0.1f, h, depth + 0.02f), steel, false);
+        Cube("JambR", frame.transform, new Vector3(rx, h * 0.5f, zc), new Vector3(0.1f, h, depth + 0.02f), steel, false);
+        Cube("Header", frame.transform, new Vector3((lx + rx) * 0.5f, h - 0.05f, zc), new Vector3(width, 0.1f, depth + 0.02f), steel, false);
+
+        // 바깥 벽면에서 문 구멍 둘레에 테두리 판을 붙인다. 원래 모델의 바깥면도 구멍 가장자리에 면이 겹쳐
+        // 깜빡이는 줄무늬가 보여서, 그 위를 0.06 앞에서 덮는다.
+        float tw = 1.4f, tz = depth + 0.06f;
+        Cube("TrimL", frame.transform, new Vector3(lx - 0.05f - tw * 0.5f, (h + tw) * 0.5f, tz), new Vector3(tw, h + tw, 0.1f), steel, false);
+        Cube("TrimR", frame.transform, new Vector3(rx + 0.05f + tw * 0.5f, (h + tw) * 0.5f, tz), new Vector3(tw, h + tw, 0.1f), steel, false);
+        Cube("TrimTop", frame.transform, new Vector3((lx + rx) * 0.5f, h + tw * 0.5f, tz), new Vector3(width + tw * 2f, tw, 0.1f), steel, false);
+
+        // 바깥쪽 가장자리에 빛 띠 (입구를 알아보기 쉽게)
+        float ez = depth - 0.15f;
+        Cube("GlowL", frame.transform, new Vector3(lx + 0.08f, h * 0.5f, ez), new Vector3(0.08f, h - 0.4f, 0.14f), cyan, false);
+        Cube("GlowR", frame.transform, new Vector3(rx - 0.08f, h * 0.5f, ez), new Vector3(0.08f, h - 0.4f, 0.14f), cyan, false);
+        Cube("GlowTop", frame.transform, new Vector3((lx + rx) * 0.5f, h - 0.13f, ez), new Vector3(width - 0.6f, 0.08f, 0.14f), cyan, false);
     }
 
     private static Transform MakeLeaf(string name, Transform parent, float centerX, float w, float h, float t, Material steel, Material dark, Material hazard, Material cyan, bool isLeft)

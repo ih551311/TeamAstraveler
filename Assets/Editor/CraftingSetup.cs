@@ -28,8 +28,8 @@ public static class CraftingSetup
         StringBuilder sb = new StringBuilder();
 
         // 1. 아이템
-        EnsureItem("CON_OXYGEN", "산소통", "마우스 오른쪽 버튼으로 쓰면 산소가 30 차요.", ItemType.Consumable, 20, DrawIcon("CON_OXYGEN", 0, Color.white));
-        EnsureItem("CON_MEDKIT", "회복 키트", "마우스 오른쪽 버튼으로 쓰면 체력이 25 차요.", ItemType.Consumable, 20, DrawIcon("CON_MEDKIT", 0, Color.white));
+        EnsureItem("CON_OXYGEN", "산소통", "마우스 오른쪽 버튼으로 쓰면 산소가 40 차요.", ItemType.Consumable, 20, DrawIcon("CON_OXYGEN", 0, Color.white));
+        EnsureItem("CON_MEDKIT", "회복 키트", "마우스 오른쪽 버튼으로 쓰면 체력이 30 차요.", ItemType.Consumable, 20, DrawIcon("CON_MEDKIT", 0, Color.white));
         for (int n = 1; n <= 7; n++)
             EnsureItem("KEY_" + n, n + "번 방 열쇠", n + "번 방 문을 여는 열쇠예요. 문 앞에서 F를 누르면 쓰고 열려요.", ItemType.Quest, 1, DrawIcon("KEY_" + n, 1, KeyColors[n - 1]));
         sb.AppendLine("아이템 9개 준비(산소통, 회복 키트, 열쇠 7)");
@@ -69,13 +69,13 @@ public static class CraftingSetup
         // 산소: 총량을 줄이고, 기지에서 저절로 차지 않게 한다
         PlayerStatus status = Object.FindFirstObjectByType<PlayerStatus>();
         SerializedObject sso = new SerializedObject(status);
-        sso.FindProperty("maxOxygen").floatValue = 70f;
+        sso.FindProperty("maxOxygen").floatValue = 90f;
         sso.ApplyModifiedPropertiesWithoutUndo();
         OxygenSystem oxy = player.GetComponent<OxygenSystem>();
         SerializedObject oso = new SerializedObject(oxy);
         oso.FindProperty("refillPerSecond").floatValue = 0f;
         oso.ApplyModifiedPropertiesWithoutUndo();
-        sb.AppendLine("산소 총량 70, 기지 자동 충전 0");
+        sb.AppendLine("산소 총량 90, 기지 자동 충전 0");
 
         BuildBench(sb);
         BuildScreen(canvas, db, sb);

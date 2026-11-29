@@ -15,7 +15,7 @@ MonoBehaviour:
   id: CON_OXYGEN
   displayName: "\uC0B0\uC18C\uD1B5"
   description: "\uB9C8\uC6B0\uC2A4 \uC624\uB978\uCABD \uBC84\uD2BC\uC73C\uB85C \uC4F0\uBA74
-    \uC0B0\uC18C\uAC00 30 \uCC28\uC694."
+    \uC0B0\uC18C\uAC00 40 \uCC28\uC694."
   icon: {fileID: 1919356562814202781, guid: d58193daad1ad6348b8175604a187971, type: 3}
   type: 0
   maxStack: 20
