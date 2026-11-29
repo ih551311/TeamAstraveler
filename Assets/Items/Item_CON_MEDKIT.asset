@@ -15,7 +15,7 @@ MonoBehaviour:
   id: CON_MEDKIT
   displayName: "\uD68C\uBCF5 \uD0A4\uD2B8"
   description: "\uB9C8\uC6B0\uC2A4 \uC624\uB978\uCABD \uBC84\uD2BC\uC73C\uB85C \uC4F0\uBA74
-    \uCCB4\uB825\uC774 40 \uCC28\uC694."
+    \uCCB4\uB825\uC774 25 \uCC28\uC694."
   icon: {fileID: -1067894568823283768, guid: 6d43d32d0c3f5b843804c9887de8131c, type: 3}
   type: 0
   maxStack: 20

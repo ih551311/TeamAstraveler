@@ -28,8 +28,8 @@ public static class CraftingSetup
         StringBuilder sb = new StringBuilder();
 
         // 1. 아이템
-        EnsureItem("CON_OXYGEN", "산소통", "마우스 오른쪽 버튼으로 쓰면 산소가 50 차요.", ItemType.Consumable, 20, DrawIcon("CON_OXYGEN", 0, Color.white));
-        EnsureItem("CON_MEDKIT", "회복 키트", "마우스 오른쪽 버튼으로 쓰면 체력이 40 차요.", ItemType.Consumable, 20, DrawIcon("CON_MEDKIT", 0, Color.white));
+        EnsureItem("CON_OXYGEN", "산소통", "마우스 오른쪽 버튼으로 쓰면 산소가 30 차요.", ItemType.Consumable, 20, DrawIcon("CON_OXYGEN", 0, Color.white));
+        EnsureItem("CON_MEDKIT", "회복 키트", "마우스 오른쪽 버튼으로 쓰면 체력이 25 차요.", ItemType.Consumable, 20, DrawIcon("CON_MEDKIT", 0, Color.white));
         for (int n = 1; n <= 7; n++)
             EnsureItem("KEY_" + n, n + "번 방 열쇠", n + "번 방 문을 여는 열쇠예요. 문 앞에서 F를 누르면 쓰고 열려요.", ItemType.Quest, 1, DrawIcon("KEY_" + n, 1, KeyColors[n - 1]));
         sb.AppendLine("아이템 9개 준비(산소통, 회복 키트, 열쇠 7)");

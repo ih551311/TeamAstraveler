@@ -11,11 +11,11 @@ public class ConsumableUser : MonoBehaviour
 {
     [Header("산소통")]
     [SerializeField] private string oxygenItemId = "CON_OXYGEN";
-    [SerializeField] private float oxygenAmount = 50f;
+    [SerializeField] private float oxygenAmount = 30f;
 
     [Header("회복 키트")]
     [SerializeField] private string medkitItemId = "CON_MEDKIT";
-    [SerializeField] private float healAmount = 40f;
+    [SerializeField] private float healAmount = 25f;
 
     [SerializeField] private float cooldown = 0.6f;
 
