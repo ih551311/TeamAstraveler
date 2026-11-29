@@ -12,7 +12,7 @@ using UnityEngine.UI;
 /// </summary>
 public class TutorialGuide : MonoBehaviour
 {
-    private const string DoneKey = "tutorial_done";
+    private const string DoneKey = "tutorial_done_v2";   // 안내 내용을 새로 만들 때마다 번호를 올리면 모두에게 다시 한 번 뜬다
 
     [SerializeField] private GameObject panel;
     [SerializeField] private TextMeshProUGUI titleText;

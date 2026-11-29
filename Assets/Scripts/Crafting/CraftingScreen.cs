@@ -35,6 +35,7 @@ public class CraftingScreen : MonoBehaviour
     private ThirdPersonCamera orbitCamera;
     private GravityPlayerController playerController;
     private bool open;
+    private int openFrame = -1;
     private int selected;
 
     private void Awake()
@@ -71,6 +72,7 @@ public class CraftingScreen : MonoBehaviour
     private void Update()
     {
         if (!open) return;
+        if (Time.frameCount == openFrame) return;   // 열 때 누른 F가 같은 프레임에 바로 닫아 버리지 않게
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && (keyboard[Key.Escape].wasPressedThisFrame || keyboard[Key.F].wasPressedThisFrame || keyboard[Key.Tab].wasPressedThisFrame))
@@ -83,6 +85,7 @@ public class CraftingScreen : MonoBehaviour
 
         open = true;
         IsOpen = true;
+        openFrame = Time.frameCount;
         selected = Mathf.Clamp(selected, 0, Mathf.Max(0, database.recipes.Length - 1));
         if (panel != null) panel.SetActive(true);
         if (messageText != null) messageText.text = "";
