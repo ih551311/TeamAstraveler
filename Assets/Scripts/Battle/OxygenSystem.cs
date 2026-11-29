@@ -32,6 +32,12 @@ public class OxygenSystem : MonoBehaviour
 
     public bool IsInside { get; private set; }
 
+    /// <summary>담장 안쪽(앞마당 포함)에 있는가. 시점, 무기, 음악, 화면을 바꾸는 데 쓴다</summary>
+    public bool IsInCompound => safeZone != null && safeZone.ContainsCompound(transform.position);
+
+    /// <summary>지금 이 순간 산소가 차는 기지 안(홀과 방)에 있는가 (Update 순서와 상관없이 바로 계산한다)</summary>
+    public bool IsInsideNow => safeZone != null && safeZone.Contains(transform.position);
+
     private bool lowShown;
     private bool emptyShown;
     private bool respawning;

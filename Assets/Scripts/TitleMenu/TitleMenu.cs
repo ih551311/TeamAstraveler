@@ -19,17 +19,20 @@ public class TitleMenu : MonoBehaviour
         RefreshSaveInfo();
     }
 
-    // 시작 버튼: 저장된 게임이 있으면 이어서, 없으면 처음부터 TestScene으로 이동 (저장은 게임을 켤 때 자동으로 불러온다)
+    // 게임 씬 이름. 기지와 전투장이 한 씬(달 지형 위의 기지)으로 합쳐졌다.
+    private const string GameScene = "MoonBaseScene";
+
+    // 시작 버튼: 저장된 게임이 있으면 이어서, 없으면 처음부터 게임 씬으로 이동 (저장은 게임을 켤 때 자동으로 불러온다)
     public void StartGame()
     {
-        LoadingScreen.Load("TestScene");
+        LoadingScreen.Load(GameScene);
     }
 
     // 새로 시작 버튼: 누르면 바로 저장을 지우고 처음부터 시작한다
     public void OnClickNewGame()
     {
         ProgressSaver.NewGame();
-        LoadingScreen.Load("TestScene");
+        LoadingScreen.Load(GameScene);
     }
 
     private void RefreshSaveInfo()

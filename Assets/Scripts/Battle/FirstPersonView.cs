@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// 전투장에서 쓰는 1인칭 시점. V 키로 1인칭과 3인칭을 바꾼다(기지는 항상 3인칭).
+/// 기지 밖(전투장)에서 쓰는 1인칭 시점. V 키로 1인칭과 3인칭을 바꾼다. 기지 안에서는 자동으로 3인칭이 된다.
 /// 1인칭에서는 내 몸을 숨기고(그림자만 남김) 카메라를 머리 위치에 두며, 몸이 카메라가 보는 쪽을 향한다.
 /// 무기(WeaponMount)는 그대로 보여서 손에 든 칼과 총이 화면 앞쪽에 보인다.
 /// 플레이어 오브젝트에 붙여서 쓴다. 숫자는 Inspector에서 바꾼다.
@@ -39,6 +39,13 @@ public class FirstPersonView : MonoBehaviour
     private Vector3 thirdWeaponScale = Vector3.one;
     private float thirdNear, thirdFov, thirdPitch;
     private bool applied;
+
+    // 기지 안에서는 늘 3인칭, 기지 밖에서는 V로 고른 시점(처음은 1인칭)
+    private OxygenSystem oxygen;
+    private bool preferFirstPerson;
+    private bool insideApplied;
+
+    private bool Inside => oxygen != null && oxygen.IsInCompound;
 
     private void Awake()
     {
@@ -85,16 +92,23 @@ public class FirstPersonView : MonoBehaviour
             thirdWeaponScale = weaponMount.localScale;
         }
 
-        Apply(startInFirstPerson);
+        oxygen = GetComponent<OxygenSystem>();
+        preferFirstPerson = startInFirstPerson;
+        Apply(preferFirstPerson && !Inside);
     }
 
     private void Update()
     {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || !keyboard[toggleKey].wasPressedThisFrame) return;
-        if (Time.timeScale <= 0f || CursorLocker.IsUiBlocking) return;   // 메뉴가 열려 있을 땐 바꾸지 않는다
+        bool inside = Inside;
 
-        Apply(!IsFirstPerson);
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard[toggleKey].wasPressedThisFrame
+            && Time.timeScale > 0f && !CursorLocker.IsUiBlocking   // 메뉴가 열려 있을 땐 바꾸지 않는다
+            && !inside)                                             // 기지 안에서는 3인칭 고정
+            preferFirstPerson = !preferFirstPerson;
+
+        bool want = preferFirstPerson && !inside;
+        if (want != IsFirstPerson || inside != insideApplied) Apply(want);
     }
 
     private void LateUpdate()
@@ -109,13 +123,14 @@ public class FirstPersonView : MonoBehaviour
     private void Apply(bool firstPerson)
     {
         IsFirstPerson = firstPerson;
+        insideApplied = Inside;
         applied = true;
 
         orbit.firstPerson = firstPerson;
         orbit.eyeAnchor = firstPerson ? eyeAnchor : null;
         orbit.Pitch = firstPerson ? 0f : thirdPitch;
 
-        if (shoulder != null) shoulder.enabled = !firstPerson;
+        if (shoulder != null) shoulder.enabled = !firstPerson && !insideApplied;   // 기지 안에서는 어깨 너머 시점 없이 평범한 3인칭
         if (controller != null) controller.FaceCameraYaw = firstPerson;
 
         cam.nearClipPlane = firstPerson ? nearClip : thirdNear;

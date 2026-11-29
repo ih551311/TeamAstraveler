@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// ESC로 여는 일시정지 메뉴(기지와 전투 씬). 계속하기 / 옵션 / 기지로 돌아가기(전투 중에만) / 타이틀로.
+/// ESC로 여는 일시정지 메뉴. 계속하기 / 옵션 / 타이틀로.
 /// 열려 있는 동안 시간이 멈추고 카메라와 캐릭터 조작도 멈춘다.
 /// 화면은 Canvas에 만들어 둔 것을 연결해서 쓴다. (프리팹 PauseMenu)
 /// </summary>
@@ -18,9 +18,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Button titleButton;
 
     [Header("이동할 씬")]
-    [SerializeField] private string hubSceneName = "TestScene";
+    [SerializeField] private string hubSceneName = "MoonBaseScene";
     [SerializeField] private string titleSceneName = "Main";
-    [SerializeField] private string battleSceneName = "LunarBattleScene";
 
     public static bool IsPaused { get; private set; }
 
@@ -49,7 +48,8 @@ public class PauseMenu : MonoBehaviour
 
         panel.SetActive(false);
         options.gameObject.SetActive(false);
-        hubButton.gameObject.SetActive(SceneManager.GetActiveScene().name == battleSceneName);
+        // 기지와 전투장이 한 씬이 되어 "기지로 돌아가기"는 필요 없다
+        hubButton.gameObject.SetActive(false);
     }
 
     private void Update()

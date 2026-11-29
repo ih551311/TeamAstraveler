@@ -3,13 +3,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 중앙 모니터. 가까이 가서 F를 누르면 메뉴가 열린다: "전투하기", "암호 풀기".
+/// 중앙 모니터. 가까이 가서 F를 누르면 메뉴가 열린다: "암호 풀기". (전투장은 기지 밖에 이어져 있어서 "전투하기"는 없다)
 /// 메뉴 화면은 Canvas에 만들어 둔 오브젝트를 연결해서 쓰고, 버튼은 OnClick에서 아래 함수를 부른다.
 /// </summary>
 public class MonitorMenu : MonoBehaviour
 {
     [Header("설정")]
-    [SerializeField] private string battleSceneName = "LunarBattleScene";
     [Tooltip("모니터에서 이 거리 안이면 안내가 뜨고 F로 열 수 있다")]
     [SerializeField] private float interactiveDistance = 18f;
     [SerializeField] private Key interactKey = Key.F;
@@ -113,11 +112,6 @@ public class MonitorMenu : MonoBehaviour
     }
 
     // ===================== 버튼에서 부르는 함수 =====================
-
-    public void OnClickBattle()
-    {
-        LoadingScreen.Load(battleSceneName);
-    }
 
     public void OnClickCipher()
     {

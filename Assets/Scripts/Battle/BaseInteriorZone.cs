@@ -24,6 +24,18 @@ public class BaseInteriorZone : MonoBehaviour
     [SerializeField] private float bearingStep = 45f;
     [SerializeField] private int roomCount = 7;
 
+    [Header("기지 전체 (담장 안쪽, 앞마당 포함)")]
+    [Tooltip("담장 안쪽 가운데(x, z)와 반 크기. 이 안에서는 3인칭, 무기 없음, 기지 음악이다. 산소는 위의 '가운데 홀과 방'에서만 찬다")]
+    [SerializeField] private Vector2 compoundCenter = new Vector2(0f, 113.3f);
+    [SerializeField] private Vector2 compoundHalfSize = new Vector2(100f, 100f);
+
+    /// <summary>담장 안쪽(앞마당 포함)에 있는가</summary>
+    public bool ContainsCompound(Vector3 position)
+    {
+        return Mathf.Abs(position.x - compoundCenter.x) <= compoundHalfSize.x
+            && Mathf.Abs(position.z - compoundCenter.y) <= compoundHalfSize.y;
+    }
+
     public bool Contains(Vector3 position)
     {
         Vector3 flat = position - center;
@@ -46,6 +58,9 @@ public class BaseInteriorZone : MonoBehaviour
 
     private void OnDrawGizmos()
     {
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(new Vector3(compoundCenter.x, center.y, compoundCenter.y), new Vector3(compoundHalfSize.x * 2f, 2f, compoundHalfSize.y * 2f));
+
         Gizmos.color = Color.yellow;
         float y = center.y;
 

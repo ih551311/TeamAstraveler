@@ -14,7 +14,7 @@ public class BattleManager : MonoBehaviour
     private static BattleManager instance;
 
     [Header("돌아갈 씬")]
-    [SerializeField] private string returnSceneName = "TestScene";
+    [SerializeField] private string returnSceneName = "MoonBaseScene";
     [SerializeField] private float returnDelayAfterDeath = 3f;
 
     [Header("적 배치")]
@@ -46,6 +46,9 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI promptText;
     [SerializeField] private TextMeshProUGUI noticeText;
     [SerializeField] private GameObject deathPanel;
+
+    private OxygenSystem oxygenSystem;
+    private bool InBase => oxygenSystem != null && oxygenSystem.IsInCompound;
 
     private int kills;
     private float noticeTimer;
@@ -108,12 +111,8 @@ public class BattleManager : MonoBehaviour
             BattlePlayer.Instance.WeaponChanged += RefreshHud;
         }
 
-        OxygenSystem oxygen = FindFirstObjectByType<OxygenSystem>();
-        if (oxygen != null)
-        {
-            oxygen.Low += () => ShowNotice("산소가 부족해요! 출구로 돌아가 충전하세요", 3.5f);
-            oxygen.Empty += () => ShowNotice("산소가 바닥났어요! 체력이 닳고 있어요", 4f);
-        }
+        // 산소 경고 글자는 기지의 OxygenNotice가 띄운다
+        oxygenSystem = FindFirstObjectByType<OxygenSystem>();
 
         if (deathPanel != null) deathPanel.SetActive(false);
         if (noticeText != null) noticeText.gameObject.SetActive(false);
@@ -125,6 +124,13 @@ public class BattleManager : MonoBehaviour
 
     private void Update()
     {
+        // 기지 안에서는 전투용 화면(무기 이름, 처치 수, 조준점)을 숨긴다
+        bool inBase = InBase;
+        if (weaponText != null && weaponText.gameObject.activeSelf == inBase) weaponText.gameObject.SetActive(!inBase);
+        if (killText != null && killText.gameObject.activeSelf == inBase) killText.gameObject.SetActive(!inBase);
+        if (inBase && crosshair != null && crosshair.activeSelf) crosshair.SetActive(false);
+        else if (!inBase) RefreshCrosshair();
+
         if (noticeTimer > 0f)
         {
             noticeTimer -= Time.deltaTime;
@@ -270,7 +276,14 @@ public class BattleManager : MonoBehaviour
         if (weaponText != null && player != null && player.CurrentWeapon != null)
             weaponText.text = "무기  " + player.CurrentWeapon.displayName + "   (Q 바꾸기)";
 
-        if (crosshair != null)
-            crosshair.SetActive(player != null && player.CurrentWeapon != null && player.CurrentWeapon.ranged);
+        RefreshCrosshair();
+    }
+
+    private void RefreshCrosshair()
+    {
+        BattlePlayer player = BattlePlayer.Instance;
+        if (crosshair == null) return;
+        bool show = !InBase && player != null && player.CurrentWeapon != null && player.CurrentWeapon.ranged;
+        if (crosshair.activeSelf != show) crosshair.SetActive(show);
     }
 }

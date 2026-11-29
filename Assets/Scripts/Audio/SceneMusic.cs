@@ -17,6 +17,7 @@ public class SceneMusic : MonoBehaviour
         switch (sceneName)
         {
             case "Main": return "bgm_title";
+            case "MoonBaseScene": return "bgm_hub";   // 아래 Update에서 기지 안/밖에 따라 바꾼다
             case "TestScene": return "bgm_hub";
             case "LunarBattleScene": return "bgm_battle";
             default: return null;
@@ -54,9 +55,26 @@ public class SceneMusic : MonoBehaviour
         if (SoundManager.Instance != null) SoundManager.Instance.PlayBGM(bgm);
     }
 
+    private OxygenSystem oxygen;
+    private float nextZoneCheck;
+
+    // 게임 씬에서는 기지 안이면 기지 음악, 밖이면 전투 음악
+    private void UpdateZoneMusic()
+    {
+        if (SceneManager.GetActiveScene().name != "MoonBaseScene" || SoundManager.Instance == null) return;
+        if (Time.unscaledTime < nextZoneCheck) return;
+        nextZoneCheck = Time.unscaledTime + 0.4f;
+
+        if (oxygen == null) oxygen = FindFirstObjectByType<OxygenSystem>();
+        if (oxygen == null) return;
+        SoundManager.Instance.PlayBGM(oxygen.IsInCompound ? "bgm_hub" : "bgm_battle");
+    }
+
     // 버튼을 눌렀다 떼면 클릭 소리
     private void Update()
     {
+        UpdateZoneMusic();
+
         Mouse mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasReleasedThisFrame) return;
 

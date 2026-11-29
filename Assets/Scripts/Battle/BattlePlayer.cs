@@ -128,9 +128,23 @@ public class BattlePlayer : MonoBehaviour
     {
         if (Instance == this) Instance = null;    }
 
+    // 기지 안에서는 무기를 들지 않고(보이지 않고) 공격도 못 한다
+    private OxygenSystem oxygenSystem;
+    private bool InBase => oxygenSystem != null && oxygenSystem.IsInCompound;
+
     private void Update()
     {
         if (IsDead) return;
+
+        if (oxygenSystem == null) oxygenSystem = GetComponent<OxygenSystem>();
+        if (InBase)
+        {
+            if (weaponMount != null && weaponMount.gameObject.activeSelf) weaponMount.gameObject.SetActive(false);
+            aimUntil = -1f;
+            if (animator != null && hasAim) animator.SetBool("Aim", false);
+            return;
+        }
+        if (weaponMount != null && !weaponMount.gameObject.activeSelf) weaponMount.gameObject.SetActive(true);
 
         // 총을 쏘는 동안은 팔을 앞으로 뻗은 조준 자세를 유지한다
         if (animator != null && hasAim)
