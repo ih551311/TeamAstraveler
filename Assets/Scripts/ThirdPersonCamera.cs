@@ -24,6 +24,12 @@ public class ThirdPersonCamera : MonoBehaviour
     private float yaw;
     private float pitch = 15f;
 
+    // First-person view (turned on by FirstPersonView in the battle scene)
+    public bool firstPerson;
+    public Transform eyeAnchor;
+    public float Yaw => yaw;
+    public float Pitch { get { return pitch; } set { pitch = value; } }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -50,7 +56,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
             yaw += mouseDelta.x * mouseSensitivuty * GameSettings.MouseSensitivity;
             pitch -= mouseDelta.y * mouseSensitivuty * GameSettings.MouseSensitivity;
-            pitch = Mathf.Clamp(pitch, minVerticalAngle, maxVerticalAngle);
+            pitch = firstPerson ? Mathf.Clamp(pitch, -80f, 80f) : Mathf.Clamp(pitch, minVerticalAngle, maxVerticalAngle);
         }
 
         // 마우스 휠 확대와 축소
@@ -67,6 +73,14 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void LateUpdate()
     {
+        // First person: put the camera at the eye and look where the mouse points
+        if (firstPerson && eyeAnchor != null)
+        {
+            transform.position = eyeAnchor.position;
+            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            return;
+        }
+
         if (target == null)
         {
             return;

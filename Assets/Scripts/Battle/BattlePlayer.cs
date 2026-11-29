@@ -59,6 +59,9 @@ public class BattlePlayer : MonoBehaviour
     public bool IsDead { get; private set; }
     public Weapon CurrentWeapon => (weapons != null && weapons.Length > 0) ? weapons[currentIndex] : null;
 
+    /// <summary>손에 든 무기를 담은 오브젝트 (1인칭에서 크기를 줄이는 데 쓴다)</summary>
+    public Transform WeaponMount => weaponMount;
+
     public event Action Changed;
     public event Action Died;
     public event Action WeaponChanged;

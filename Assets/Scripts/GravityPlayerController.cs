@@ -41,6 +41,9 @@ public class GravityPlayerController : MonoBehaviour
 
     private PlayerState currentState = PlayerState.Normal;
 
+    /// <summary>켜면 몸이 항상 카메라가 보는 방향을 향한다 (1인칭). 끄면 걷는 방향으로 몸을 돌린다.</summary>
+    public bool FaceCameraYaw { get; set; }
+
     private Vector3 moveDirection;
     private bool isRunning;
     private bool jumpRequested;
@@ -181,7 +184,12 @@ public class GravityPlayerController : MonoBehaviour
         // 회전은 수평 방향만 사용
         Vector3 flatDirection = new Vector3(moveDirection.x, 0f, moveDirection.z);
 
-        if (flatDirection.sqrMagnitude > 0.001f)
+        if (FaceCameraYaw && cameraTransform != null)
+        {
+            // 1인칭: 몸이 항상 카메라가 보는 쪽을 향한다 (뒤로 걸어도, 옆으로 걸어도 몸은 앞을 본다)
+            rb.MoveRotation(Quaternion.Euler(0f, cameraTransform.eulerAngles.y, 0f));
+        }
+        else if (flatDirection.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(flatDirection);
             rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime));

@@ -1,0 +1,148 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+
+/// <summary>
+/// 전투장에서 쓰는 1인칭 시점. V 키로 1인칭과 3인칭을 바꾼다(기지는 항상 3인칭).
+/// 1인칭에서는 내 몸을 숨기고(그림자만 남김) 카메라를 머리 위치에 두며, 몸이 카메라가 보는 쪽을 향한다.
+/// 무기(WeaponMount)는 그대로 보여서 손에 든 칼과 총이 화면 앞쪽에 보인다.
+/// 플레이어 오브젝트에 붙여서 쓴다. 숫자는 Inspector에서 바꾼다.
+/// </summary>
+[DefaultExecutionOrder(-10)]   // 카메라(ThirdPersonCamera)가 위치를 정하기 전에 눈 위치를 먼저 갱신한다
+public class FirstPersonView : MonoBehaviour
+{
+    [SerializeField] private bool startInFirstPerson = true;
+    [SerializeField] private Key toggleKey = Key.V;
+
+    [Header("눈 위치 (머리 뼈 기준)")]
+    [SerializeField] private float eyeUp = 0.1f;
+    [SerializeField] private float eyeForward = 0.6f;
+
+    [Header("1인칭일 때 카메라")]
+    [SerializeField] private float nearClip = 0.05f;
+    [SerializeField] private float fieldOfView = 75f;
+    [Tooltip("1인칭에서 손에 든 무기를 이 비율로 줄여서 화면을 덜 가리게 한다 (1이면 그대로)")]
+    [SerializeField] private float weaponScale = 0.6f;
+
+    /// <summary>지금 1인칭인가</summary>
+    public static bool IsFirstPerson { get; private set; }
+
+    private ThirdPersonCamera orbit;
+    private Camera cam;
+    private ShoulderCameraOffset shoulder;
+    private GravityPlayerController controller;
+    private Transform head;
+    private Transform eyeAnchor;
+    private Renderer[] bodyRenderers;
+
+    private Transform weaponMount;
+    private Vector3 thirdWeaponScale = Vector3.one;
+    private float thirdNear, thirdFov, thirdPitch;
+    private bool applied;
+
+    private void Awake()
+    {
+        controller = GetComponent<GravityPlayerController>();
+        orbit = FindAnyObjectByType<ThirdPersonCamera>();
+
+        if (orbit != null)
+        {
+            cam = orbit.GetComponent<Camera>();
+            shoulder = orbit.GetComponent<ShoulderCameraOffset>();
+        }
+
+        // 머리 뼈와 몸 전체(무기는 빼고)
+        Animator animator = GetComponentInChildren<Animator>(true);
+        if (animator != null)
+        {
+            bodyRenderers = animator.GetComponentsInChildren<Renderer>(true);
+            foreach (Transform t in animator.GetComponentsInChildren<Transform>(true))
+                if (t.name == "Head-Global") { head = t; break; }
+        }
+
+        var anchor = new GameObject("EyeAnchor");
+        eyeAnchor = anchor.transform;
+        eyeAnchor.SetParent(transform, false);
+    }
+
+    private void Start()
+    {
+        if (orbit == null || cam == null || head == null)
+        {
+            Debug.LogWarning("[FirstPersonView] 카메라나 머리 뼈를 찾지 못해 1인칭을 쓰지 않는다.");
+            enabled = false;
+            return;
+        }
+
+        thirdNear = cam.nearClipPlane;
+        thirdFov = cam.fieldOfView;
+        thirdPitch = orbit.Pitch;
+
+        BattlePlayer battle = GetComponent<BattlePlayer>();
+        if (battle != null && battle.WeaponMount != null)
+        {
+            weaponMount = battle.WeaponMount;
+            thirdWeaponScale = weaponMount.localScale;
+        }
+
+        Apply(startInFirstPerson);
+    }
+
+    private void Update()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || !keyboard[toggleKey].wasPressedThisFrame) return;
+        if (Time.timeScale <= 0f || CursorLocker.IsUiBlocking) return;   // 메뉴가 열려 있을 땐 바꾸지 않는다
+
+        Apply(!IsFirstPerson);
+    }
+
+    private void LateUpdate()
+    {
+        if (!IsFirstPerson || head == null) return;
+
+        // 눈 위치: 머리 뼈에서 조금 위, 카메라가 보는 쪽으로 조금 앞 (머리 속이 보이지 않게)
+        Quaternion yaw = Quaternion.Euler(0f, orbit.Yaw, 0f);
+        eyeAnchor.position = head.position + Vector3.up * eyeUp + yaw * Vector3.forward * eyeForward;
+    }
+
+    private void Apply(bool firstPerson)
+    {
+        IsFirstPerson = firstPerson;
+        applied = true;
+
+        orbit.firstPerson = firstPerson;
+        orbit.eyeAnchor = firstPerson ? eyeAnchor : null;
+        orbit.Pitch = firstPerson ? 0f : thirdPitch;
+
+        if (shoulder != null) shoulder.enabled = !firstPerson;
+        if (controller != null) controller.FaceCameraYaw = firstPerson;
+
+        cam.nearClipPlane = firstPerson ? nearClip : thirdNear;
+        cam.fieldOfView = firstPerson ? fieldOfView : thirdFov;
+
+        // 손에 든 무기 크기
+        if (weaponMount != null) weaponMount.localScale = firstPerson ? thirdWeaponScale * weaponScale : thirdWeaponScale;
+
+        // 몸은 숨기되 그림자는 남긴다
+        ShadowCastingMode mode = firstPerson ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        if (bodyRenderers != null)
+            foreach (Renderer r in bodyRenderers) if (r != null) r.shadowCastingMode = mode;
+        if (bodyRenderers != null)
+            foreach (Renderer r in bodyRenderers) if (r != null) r.forceRenderingOff = firstPerson;
+    }
+
+    private void OnDisable()
+    {
+        // 씬이 끝날 때 원래 상태로 돌려 놓는다
+        if (!applied) return;
+        IsFirstPerson = false;
+        if (orbit != null) { orbit.firstPerson = false; orbit.eyeAnchor = null; }
+        if (shoulder != null) shoulder.enabled = true;
+        if (controller != null) controller.FaceCameraYaw = false;
+        if (cam != null) { cam.nearClipPlane = thirdNear; cam.fieldOfView = thirdFov; }
+        if (weaponMount != null) weaponMount.localScale = thirdWeaponScale;
+        if (bodyRenderers != null)
+            foreach (Renderer r in bodyRenderers) if (r != null) { r.forceRenderingOff = false; r.shadowCastingMode = ShadowCastingMode.On; }
+    }
+}

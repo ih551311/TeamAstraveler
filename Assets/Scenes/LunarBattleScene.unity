@@ -10017,6 +10017,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7714985236765722568, guid: ad8c9b2f9a84db249a0af5b9a6035a08, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1630896763}
+    - targetCorrespondingSourceObject: {fileID: 7714985236765722568, guid: ad8c9b2f9a84db249a0af5b9a6035a08, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1630896764}
   m_SourcePrefab: {fileID: 100100000, guid: ad8c9b2f9a84db249a0af5b9a6035a08, type: 3}
 --- !u!1 &1630896758 stripped
 GameObject:
@@ -10111,6 +10114,24 @@ MonoBehaviour:
   slotCount: 10
   debugLog: 1
   itemInteraction: {fileID: 0}
+--- !u!114 &1630896764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630896758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe3b8533cc1420c4c81205252cfcb3d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FirstPersonView
+  startInFirstPerson: 1
+  toggleKey: 36
+  eyeUp: 0.1
+  eyeForward: 0.6
+  nearClip: 0.05
+  fieldOfView: 75
 --- !u!1 &1635621650
 GameObject:
   m_ObjectHideFlags: 0
@@ -10559,6 +10580,8 @@ MonoBehaviour:
   zoomSpeed: 0.01
   minDistance: 2.5
   maxDistance: 10
+  firstPerson: 0
+  eyeAnchor: {fileID: 0}
 --- !u!81 &1688118553
 AudioListener:
   m_ObjectHideFlags: 0
@@ -12742,7 +12765,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "WASD \uC774\uB3D9   Shift \uB2EC\uB9AC\uAE30   Space \uC810\uD504   \uC88C\uD074\uB9AD
-    \uACF5\uACA9   Q \uBB34\uAE30   1~0\xB7\uD720 \uC7AC\uB8CC \uCE78"
+    \uACF5\uACA9   Q \uBB34\uAE30   1~0\xB7\uD720 \uC7AC\uB8CC \uCE78   V \uC2DC\uC810"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c0b7dd3e6389a794b84357129828f1f4, type: 2}
   m_sharedMaterial: {fileID: -361578841449311620, guid: c0b7dd3e6389a794b84357129828f1f4, type: 2}
