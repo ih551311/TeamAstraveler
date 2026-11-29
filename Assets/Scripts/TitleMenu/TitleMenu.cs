@@ -8,15 +8,10 @@ public class TitleMenu : MonoBehaviour
     [Header("옵션 창 연결")]
     public GameObject optionsPanel;
 
-    [Header("저장 (Canvas에 만들어 둔 것)")]
-    [Tooltip("저장된 게임이 있는지 알려 주는 글자")]
-    [SerializeField] private TextMeshProUGUI saveInfoText;
-
     private void Start()
     {
         // 처음에는 옵션 창을 숨깁니다.
         CloseOptions();
-        RefreshSaveInfo();
     }
 
     // 게임 씬 이름. 기지와 전투장이 한 씬(달 지형 위의 기지)으로 합쳐졌다.
@@ -32,17 +27,7 @@ public class TitleMenu : MonoBehaviour
     public void OnClickNewGame()
     {
         ProgressSaver.NewGame();
-        LoadingScreen.Load(GameScene);
-    }
-
-    private void RefreshSaveInfo()
-    {
-        if (saveInfoText == null) return;
-
-        bool hasSave = SaveManager.Instance.HasSave();
-        saveInfoText.text = hasSave
-            ? "이어하기 가능  ·  글자 조각 " + FragmentCollection.Count + " / 7"
-            : "저장된 게임이 없어요";
+        CloseOptions();   // 저장만 지우고 타이틀에 머문다. 이어서 시작 버튼을 누르면 처음부터 시작한다.
     }
 
     // 옵션 버튼: 옵션 창 열기
