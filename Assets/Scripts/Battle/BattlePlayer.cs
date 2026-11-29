@@ -33,6 +33,10 @@ public class BattlePlayer : MonoBehaviour
         [Tooltip("탄이 나가는 위치 (모델 끝)")]
         public Transform muzzle;
         public float projectileSpeed = 90f;
+
+        [Header("1인칭")]
+        [Tooltip("1인칭에서 무기를 돌려 쥘 각도 (도)")]
+        public Vector3 firstPersonEuler = Vector3.zero;
     }
 
     public static BattlePlayer Instance { get; private set; }
@@ -52,6 +56,8 @@ public class BattlePlayer : MonoBehaviour
     [SerializeField] private Vector3 holdOffset = new Vector3(0.3f, 0f, 0.8f);
     [Tooltip("1인칭일 때 눈 기준 무기 위치 (오른쪽, 위, 앞)")]
     [SerializeField] private Vector3 firstPersonHoldOffset = new Vector3(0.7f, -0.5f, 2.0f);
+    [Tooltip("1인칭일 때 어깨 위치 (팔이 시작되는 곳, 눈 기준 오른쪽·위·앞)")]
+    [SerializeField] private Vector3 firstPersonShoulderOffset = new Vector3(1.2f, -2.8f, 0f);
     [SerializeField] private float swingArc = 130f;
 
     // 체력은 기존 상태창(PlayerStatus)이 있으면 그 값을 쓴다. 그래야 상태창의 체력 막대가 같이 움직인다.
@@ -121,6 +127,7 @@ public class BattlePlayer : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        if (fpArm != null) Destroy(fpArm.gameObject);
     }
 
     private void Update()
@@ -197,14 +204,64 @@ public class BattlePlayer : MonoBehaviour
         Quaternion facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, Vector3.up), Vector3.up);
         Quaternion swing = Quaternion.AngleAxis(swingAngle, Vector3.up);
 
-        weaponMount.rotation = swing * facing * Quaternion.Euler(holdEuler);
-        if (FirstPersonView.IsFirstPerson && Camera.main != null)
+        bool fp = FirstPersonView.IsFirstPerson && Camera.main != null;
+        Weapon cw = CurrentWeapon;
+        Vector3 euler = (fp && cw != null) ? cw.firstPersonEuler : holdEuler;
+        weaponMount.rotation = swing * facing * Quaternion.Euler(euler);
+
+        if (fp)
         {
-            // 1인칭: 카메라(눈) 기준으로 화면 오른쪽 아래에 보이게 든다
-            weaponMount.position = Camera.main.transform.position + swing * (facing * firstPersonHoldOffset);
+            // 1인칭: 카메라(눈) 기준으로 화면 오른쪽 아래에 보이게 들고, 어깨에서 손까지 팔을 그려 준다
+            Vector3 eye = Camera.main.transform.position;
+            Vector3 hand = eye + swing * (facing * firstPersonHoldOffset);
+            weaponMount.position = hand;
+            UpdateArm(eye + facing * firstPersonShoulderOffset, hand);
             return;
         }
+
+        if (fpArm != null) fpArm.gameObject.SetActive(false);
         weaponMount.position = handBone.position + swing * (facing * holdOffset);
+    }
+
+    // ===================== 1인칭 팔 =====================
+
+    private Transform fpArm;
+
+    private void UpdateArm(Vector3 shoulder, Vector3 hand)
+    {
+        if (fpArm == null) fpArm = BuildArm();
+        if (fpArm == null) return;
+        fpArm.gameObject.SetActive(true);
+        fpArm.position = hand;
+        Vector3 dir = hand - shoulder;
+        if (dir.sqrMagnitude > 0.0001f) fpArm.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+    }
+
+    // 우주복 소매(흰색) + 주황 띠 + 장갑(회색)을 네모 블록으로 만든 팔. 손 위치가 원점, 앞이 손끝 방향이다.
+    private static Transform BuildArm()
+    {
+        Material suit = Resources.Load<Material>("Battle/ArmSuit");
+        Material cuff = Resources.Load<Material>("Battle/ArmCuff");
+        Material glove = Resources.Load<Material>("Battle/ArmGlove");
+        if (suit == null) return null;
+
+        GameObject root = new GameObject("FirstPersonArm");
+        AddBlock(root.transform, new Vector3(0f, 0f, -1.7f), new Vector3(0.45f, 0.45f, 2.6f), suit);
+        AddBlock(root.transform, new Vector3(0f, 0f, -0.32f), new Vector3(0.52f, 0.52f, 0.24f), cuff);
+        AddBlock(root.transform, new Vector3(0f, 0f, 0.0f), new Vector3(0.42f, 0.42f, 0.42f), glove);
+        return root.transform;
+    }
+
+    private static void AddBlock(Transform parent, Vector3 pos, Vector3 size, Material mat)
+    {
+        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(cube.GetComponent<Collider>());
+        cube.transform.SetParent(parent, false);
+        cube.transform.localPosition = pos;
+        cube.transform.localScale = size;
+        MeshRenderer r = cube.GetComponent<MeshRenderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     // ===================== 무기 =====================
