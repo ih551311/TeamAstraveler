@@ -20,7 +20,7 @@ public class FirstPersonView : MonoBehaviour
 
     [Header("1인칭일 때 카메라")]
     [SerializeField] private float nearClip = 0.05f;
-    [SerializeField] private float fieldOfView = 75f;
+    [SerializeField] private float fieldOfView = 60f;
     [Tooltip("1인칭에서 손에 든 무기를 이 비율로 줄여서 화면을 덜 가리게 한다 (1이면 그대로)")]
     [SerializeField] private float weaponScale = 0.6f;
 

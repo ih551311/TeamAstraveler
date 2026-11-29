@@ -120245,7 +120245,7 @@ MonoBehaviour:
   eyeUp: 0.1
   eyeForward: 0.6
   nearClip: 0.05
-  fieldOfView: 75
+  fieldOfView: 60
   weaponScale: 0.6
 --- !u!114 &1630896769
 MonoBehaviour:
@@ -143934,8 +143934,40 @@ PrefabInstance:
       value: PlayerStatus
       objectReference: {fileID: 0}
     - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_Pivot.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_Pivot.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
       propertyPath: m_SizeDelta.y
       value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -40
+      objectReference: {fileID: 0}
+    - target: {fileID: 4082483532721519922, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -40
       objectReference: {fileID: 0}
     - target: {fileID: 4191240615431077532, guid: c287f996f1ebd624eb1142f31f5bf230, type: 3}
       propertyPath: maxOxygen
