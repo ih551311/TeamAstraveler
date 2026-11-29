@@ -50,6 +50,8 @@ public class BattlePlayer : MonoBehaviour
     [Tooltip("손 기준으로 무기를 얼마나 돌려 쥘지 (도)")]
     [SerializeField] private Vector3 holdEuler = new Vector3(0f, 0f, 0f);
     [SerializeField] private Vector3 holdOffset = new Vector3(0.3f, 0f, 0.8f);
+    [Tooltip("1인칭일 때 눈 기준 무기 위치 (오른쪽, 위, 앞)")]
+    [SerializeField] private Vector3 firstPersonHoldOffset = new Vector3(0.7f, -0.5f, 2.0f);
     [SerializeField] private float swingArc = 130f;
 
     // 체력은 기존 상태창(PlayerStatus)이 있으면 그 값을 쓴다. 그래야 상태창의 체력 막대가 같이 움직인다.
@@ -196,6 +198,12 @@ public class BattlePlayer : MonoBehaviour
         Quaternion swing = Quaternion.AngleAxis(swingAngle, Vector3.up);
 
         weaponMount.rotation = swing * facing * Quaternion.Euler(holdEuler);
+        if (FirstPersonView.IsFirstPerson && Camera.main != null)
+        {
+            // 1인칭: 카메라(눈) 기준으로 화면 오른쪽 아래에 보이게 든다
+            weaponMount.position = Camera.main.transform.position + swing * (facing * firstPersonHoldOffset);
+            return;
+        }
         weaponMount.position = handBone.position + swing * (facing * holdOffset);
     }
 

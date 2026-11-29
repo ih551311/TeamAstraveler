@@ -2639,6 +2639,40 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &385777525 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7580708543180346768, guid: a61b528843164334f8d51b65250f0772, type: 3}
+  m_PrefabInstance: {fileID: 2106788377}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &385777527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385777525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1001 &434387753
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4739,7 +4773,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 22, y: 22}
+  m_SizeDelta: {x: 14, y: 14}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &792556714
 MonoBehaviour:
@@ -10074,6 +10108,7 @@ MonoBehaviour:
   weaponMount: {fileID: 1408780798}
   holdEuler: {x: 0, y: 0, z: 0}
   holdOffset: {x: 0.3, y: 0, z: 0.8}
+  firstPersonHoldOffset: {x: 0.7, y: -0.5, z: 2}
   swingArc: 130
   aimHoldTime: 0.5
 --- !u!4 &1630896761 stripped
@@ -13473,7 +13508,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7580708543180346768, guid: a61b528843164334f8d51b65250f0772, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 385777527}
   m_SourcePrefab: {fileID: 100100000, guid: a61b528843164334f8d51b65250f0772, type: 3}
 --- !u!4 &2106788378 stripped
 Transform:
