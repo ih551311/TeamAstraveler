@@ -37,6 +37,8 @@ public class BattlePlayer : MonoBehaviour
         [Header("1인칭")]
         [Tooltip("1인칭에서 무기를 돌려 쥘 각도 (도)")]
         public Vector3 firstPersonEuler = Vector3.zero;
+        [Tooltip("1인칭에서 이 무기만 위치를 더 옮길 양 (오른쪽, 위, 앞)")]
+        public Vector3 firstPersonShift = Vector3.zero;
     }
 
     public static BattlePlayer Instance { get; private set; }
@@ -208,7 +210,7 @@ public class BattlePlayer : MonoBehaviour
         if (fp)
         {
             // 1인칭: 카메라(눈) 기준으로 화면 오른쪽 아래에 보이게 든다 (손잡이가 화면 아래쪽 가장자리에 걸치게)
-            weaponMount.position = Camera.main.transform.position + swing * (facing * firstPersonHoldOffset);
+            weaponMount.position = Camera.main.transform.position + swing * (facing * (firstPersonHoldOffset + (cw != null ? cw.firstPersonShift : Vector3.zero)));
             return;
         }
 
