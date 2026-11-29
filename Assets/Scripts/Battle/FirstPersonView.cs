@@ -139,8 +139,8 @@ public class FirstPersonView : MonoBehaviour
         // 손에 든 무기 크기
         if (weaponMount != null) weaponMount.localScale = firstPerson ? thirdWeaponScale * weaponScale : thirdWeaponScale;
 
-        // 몸은 숨기되 그림자는 남긴다
-        ShadowCastingMode mode = firstPerson ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        // 몸은 숨기고 그림자도 없앤다 (1인칭에서 벽에 네모난 몸 그림자가 어색하게 비치지 않게)
+        ShadowCastingMode mode = firstPerson ? ShadowCastingMode.Off : ShadowCastingMode.On;
         if (bodyRenderers != null)
             foreach (Renderer r in bodyRenderers) if (r != null) r.shadowCastingMode = mode;
         if (bodyRenderers != null)
