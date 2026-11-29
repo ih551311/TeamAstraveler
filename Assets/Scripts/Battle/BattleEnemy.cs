@@ -17,6 +17,15 @@ public class BattleEnemy : MonoBehaviour
     public float damage = 8f;
     public float attackCooldown = 1f;
 
+    [Header("원거리 공격 (침을 쏜다)")]
+    [Tooltip("이 거리 안에서 침을 쏜다. 0이면 원거리 공격을 하지 않는다")]
+    public float rangedRange = 0f;
+    public float rangedDamage = 4f;
+    [Tooltip("침을 쏘는 간격(초)")]
+    public float rangedCooldown = 3f;
+    public float projectileSpeed = 24f;
+    public Color projectileColor = new Color(0.55f, 1f, 0.3f);
+
     [System.Serializable]
     public class Drop
     {
@@ -43,6 +52,7 @@ public class BattleEnemy : MonoBehaviour
     private Rigidbody rb;
     private Transform player;
     private float lastAttackTime = -999f;
+    private float nextRangedTime;
     private float knockTimer;
     private Vector3 knockVelocity;
     private float hitFlashTimer;
@@ -58,6 +68,9 @@ public class BattleEnemy : MonoBehaviour
         if (visual == null) visual = transform;
         visualBaseScale = visual.localScale;
         hp = maxHp;
+
+        // 여럿이 동시에 쏘지 않게 첫 발은 조금씩 다르게 늦춘다
+        nextRangedTime = Time.time + UnityEngine.Random.Range(0.5f, Mathf.Max(0.6f, rangedCooldown));
     }
 
     private void OnEnable() { AliveCount++; }
@@ -163,6 +176,8 @@ public class BattleEnemy : MonoBehaviour
         Vector3 dir = toPlayer / distance;
         rb.MoveRotation(Quaternion.Slerp(rb.rotation, Quaternion.LookRotation(dir), 10f * Time.fixedDeltaTime));
 
+        TryShoot(distance);
+
         if (distance > attackRange)
         {
             velocity.x = dir.x * moveSpeed;
@@ -183,5 +198,24 @@ public class BattleEnemy : MonoBehaviour
 
         rb.linearVelocity = velocity;
         if (animator != null) animator.SetFloat("Speed", new Vector2(velocity.x, velocity.z).magnitude, 0.1f, Time.fixedDeltaTime);
+    }
+
+    // 가까이 오기 전에, 멀리서 침을 쏜다 (걸어오면서 쏜다)
+    private void TryShoot(float distance)
+    {
+        if (rangedRange <= 0f) return;
+        if (distance <= attackRange * 1.3f || distance > rangedRange) return;   // 너무 가까우면 깨물기, 너무 멀면 못 쏜다
+        if (Time.time < nextRangedTime) return;
+        if (BattlePlayer.Instance == null || BattlePlayer.Instance.IsDead) return;
+
+        nextRangedTime = Time.time + rangedCooldown;
+
+        // 입 앞에서 플레이어의 가슴 높이를 향해 쏜다
+        Vector3 origin = transform.position + Vector3.up * 2f + transform.forward * 2.4f;
+        Vector3 target = player.position + Vector3.up * 3f;
+
+        if (animator != null) animator.SetTrigger("Attack");
+        Sfx.Play3D("spit", origin, 60f);
+        EnemyProjectile.Spawn(origin, target - origin, projectileSpeed, rangedDamage, projectileColor, transform);
     }
 }

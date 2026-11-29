@@ -99,10 +99,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleEnemy
   maxHp: 5
   moveSpeed: 6
-  detectRange: 45
+  detectRange: 65
   attackRange: 6.5
   damage: 14
   attackCooldown: 1.3
+  rangedRange: 36
+  rangedDamage: 6
+  rangedCooldown: 3.5
+  projectileSpeed: 22
+  projectileColor: {r: 1, g: 0.35, b: 0.25, a: 1}
   drops:
   - itemId: MAT_003
     amount: 1

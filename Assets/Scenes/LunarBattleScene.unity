@@ -956,7 +956,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &153643895
@@ -1633,7 +1633,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &271408461
@@ -3682,7 +3682,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &624543941
@@ -4701,7 +4701,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1 &792556712
@@ -6653,7 +6653,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1 &1070339387
@@ -7389,7 +7389,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &1200183346
@@ -7520,7 +7520,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1 &1217269303
@@ -8055,7 +8055,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1 &1304285481
@@ -8505,7 +8505,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &1360347195
@@ -9196,7 +9196,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &1504462355
@@ -10132,6 +10132,7 @@ MonoBehaviour:
   eyeForward: 0.6
   nearClip: 0.05
   fieldOfView: 75
+  weaponScale: 0.6
 --- !u!1 &1635621650
 GameObject:
   m_ObjectHideFlags: 0
@@ -10704,7 +10705,7 @@ MonoBehaviour:
   maxAlive: 1
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &1761422909
@@ -11376,7 +11377,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &1906670219
@@ -12704,7 +12705,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1 &2023086465
@@ -13525,7 +13526,7 @@ MonoBehaviour:
   maxAlive: 2
   radius: 18
   respawnSeconds: 30
-  minPlayerDistance: 50
+  minPlayerDistance: 90
   minSeparation: 16
   fillAtStart: 1
 --- !u!1001 &2113387821

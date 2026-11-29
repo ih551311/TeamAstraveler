@@ -88,3 +88,8 @@ MonoBehaviour:
     volume: 0.45
     pitch: 1
     randomPitch: 0
+  - id: spit
+    clip: {fileID: 8300000, guid: e20435e7f2517c541a070cca9a2981ad, type: 3}
+    volume: 0.7
+    pitch: 1
+    randomPitch: 1

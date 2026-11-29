@@ -38,6 +38,7 @@ public static class SoundBaker
             ("bgm_title", Music(0), 0.5f, false),
             ("bgm_hub", Music(1), 0.45f, false),
             ("bgm_battle", Music(2), 0.45f, false),
+            ("spit", Spit(), 0.7f, true),   // 거미가 침을 뱉는 소리 (맨 끝에 둬야 앞의 소리가 바뀌지 않는다)
         };
 
         var library = AssetDatabase.LoadAssetAtPath<SoundLibrary>("Assets/Resources/SoundLibrary.asset");
@@ -197,6 +198,15 @@ public static class SoundBaker
         var b = Buf(0.35f);
         Sweep(b, 0f, 0.12f, 150f, 140f, 0.35f, 1, 1.2f);
         Sweep(b, 0.15f, 0.15f, 130f, 120f, 0.35f, 1, 1.2f);
+        return b;
+    }
+
+    private static float[] Spit()
+    {
+        var b = Buf(0.32f);
+        NoiseBurst(b, 0f, 0.14f, 0.7f, 0.15f, 0.9f, 2f);          // 퓻 하는 숨소리
+        Sweep(b, 0f, 0.26f, 720f, 150f, 0.28f, 3, 2f);             // 내려가는 소리
+        Sweep(b, 0.02f, 0.14f, 260f, 90f, 0.3f, 0, 2f);            // 낮은 꿀렁 소리
         return b;
     }
 
