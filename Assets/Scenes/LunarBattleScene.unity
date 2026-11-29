@@ -10092,7 +10092,7 @@ MonoBehaviour:
     ranged: 0
     muzzle: {fileID: 0}
     projectileSpeed: 95
-    firstPersonEuler: {x: -50, y: -12, z: 0}
+    firstPersonEuler: {x: -55, y: -15, z: 0}
   - displayName: "\uBB34\uC911\uB825 \uD50C\uB77C\uC988\uB9C8 \uCEE4\uD130"
     model: {fileID: 1253321240}
     trail: {fileID: 1527920426}
@@ -10105,13 +10105,12 @@ MonoBehaviour:
     ranged: 1
     muzzle: {fileID: 1527920427}
     projectileSpeed: 95
-    firstPersonEuler: {x: 0, y: -8, z: 0}
+    firstPersonEuler: {x: -8, y: -10, z: 0}
   handBone: {fileID: 1630896761}
   weaponMount: {fileID: 1408780798}
   holdEuler: {x: 0, y: 0, z: 0}
   holdOffset: {x: 0.3, y: 0, z: 0.8}
-  firstPersonHoldOffset: {x: 0.7, y: -0.5, z: 2}
-  firstPersonShoulderOffset: {x: 1.2, y: -2.8, z: 0}
+  firstPersonHoldOffset: {x: 0.8, y: -0.85, z: 1.9}
   swingArc: 130
   aimHoldTime: 0.5
 --- !u!4 &1630896761 stripped
