@@ -9,7 +9,7 @@ public class SceneExit : MonoBehaviour
 {
     [SerializeField] private string targetSceneName = "TestScene";
     [SerializeField] private float interactiveDistance = 10f;
-    [SerializeField] private string prompt = "F  모니터 방으로 돌아가기";
+    [SerializeField] private string prompt = "F  기지로 돌아가기";
 
     private Transform player;
 

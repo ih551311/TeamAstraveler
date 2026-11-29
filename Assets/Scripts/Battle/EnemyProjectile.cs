@@ -21,26 +21,41 @@ public class EnemyProjectile : MonoBehaviour
 
     public static EnemyProjectile Spawn(Vector3 origin, Vector3 direction, float speed, float damage, Color color, Transform owner)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        go.name = "EnemySpit";
+        GameObject go = new GameObject("EnemySpit");
         go.transform.position = origin;
-        go.transform.localScale = Vector3.one * 1.1f;
 
-        Collider col = go.GetComponent<Collider>();
-        if (col != null) Destroy(col);
-
-        // 빛나는 재질(맞았을 때 불꽃과 같은 것)에 색만 입힌다
-        MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+        // 복셀(작은 네모 블록) 덩어리: 가운데 큰 블록 + 사방에 작은 블록 + 꼬리 두 개
         Material mat = Resources.Load<Material>("Battle/Spark");
-        if (mat != null)
+        Vector3[] cells =
         {
-            renderer.sharedMaterial = mat;
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            block.SetColor("_EmissionColor", color * 4f);
-            renderer.SetPropertyBlock(block);
+            Vector3.zero,
+            new Vector3(0.6f, 0, 0), new Vector3(-0.6f, 0, 0),
+            new Vector3(0, 0.6f, 0), new Vector3(0, -0.6f, 0),
+            new Vector3(0, 0, 0.6f), new Vector3(0, 0, -0.6f),
+            new Vector3(0.3f, 0.3f, -1.2f), new Vector3(-0.3f, -0.3f, -1.8f),
+        };
+        for (int i = 0; i < cells.Length; i++)
+        {
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(cube.GetComponent<Collider>());
+            cube.transform.SetParent(go.transform, false);
+            cube.transform.localPosition = cells[i];
+            float s = i == 0 ? 0.8f : (i >= 7 ? 0.35f : 0.5f);
+            cube.transform.localScale = Vector3.one * s;
+
+            MeshRenderer renderer = cube.GetComponent<MeshRenderer>();
+            if (mat != null)
+            {
+                renderer.sharedMaterial = mat;
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+                Color c = i == 0 ? color : Color.Lerp(color, Color.white, 0.25f);
+                block.SetColor("_BaseColor", c);
+                block.SetColor("_EmissionColor", c * 4f);
+                renderer.SetPropertyBlock(block);
+            }
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        go.transform.rotation = Quaternion.LookRotation(direction);
 
         EnemyProjectile p = go.AddComponent<EnemyProjectile>();
         p.direction = direction.normalized;
@@ -84,5 +99,6 @@ public class EnemyProjectile : MonoBehaviour
         }
 
         transform.position += direction * step;
+        transform.Rotate(0f, 0f, 360f * Time.deltaTime, Space.Self);   // 빙글빙글 돌며 날아간다
     }
 }

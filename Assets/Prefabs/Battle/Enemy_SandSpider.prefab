@@ -103,7 +103,7 @@ MonoBehaviour:
   attackRange: 5.5
   damage: 7
   attackCooldown: 0.9
-  rangedRange: 30
+  rangedRange: 0
   rangedDamage: 4
   rangedCooldown: 3
   projectileSpeed: 24
