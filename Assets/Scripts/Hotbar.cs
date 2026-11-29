@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using GameFramework.Data;
 using GameFramework.Gameplay;
 
 public class Hotbar : MonoBehaviour
@@ -168,7 +169,11 @@ public class Hotbar : MonoBehaviour
         {
             if (stack.count <= 0 || IsInHotbar(stack.itemId)) continue;
 
-            int empty = FindEmptySlot();
+            // 재료와 열쇠는 인벤토리 칸에, 산소통·회복 키트 같은 쓰는 아이템은 핫바에 먼저 넣는다
+            var data = inventory.Database != null ? inventory.Database.Get(stack.itemId) : null;
+            bool toStorage = data != null && (data.type == ItemType.Material || data.type == ItemType.Quest);
+            int empty = toStorage ? FindEmptySlotFrom(slotCount) : FindEmptySlotFrom(0);
+            if (empty < 0) empty = FindEmptySlotFrom(0);
             if (empty < 0) break;                                // 빈 칸이 없으면 더 넣지 않는다
 
             slots[empty] = stack.itemId;
@@ -187,9 +192,10 @@ public class Hotbar : MonoBehaviour
         return false;
     }
 
-    private int FindEmptySlot()
+    // from번 칸부터 뒤로 첫 빈 칸을 찾는다 (끝까지 없으면 -1)
+    private int FindEmptySlotFrom(int from)
     {
-        for (int i = 0; i < slots.Length; i++)
+        for (int i = from; i < slots.Length; i++)
         {
             if (string.IsNullOrEmpty(slots[i])) return i;
         }

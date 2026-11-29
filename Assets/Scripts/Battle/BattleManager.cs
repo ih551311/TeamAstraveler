@@ -56,6 +56,12 @@ public class BattleManager : MonoBehaviour
     private Vector3 startPosition;
     private readonly Dictionary<Object, string> prompts = new Dictionary<Object, string>();
 
+    /// <summary>화면 아래쪽에 짧은 안내 글자를 띄운다 (산소통을 썼을 때 같은 알림)</summary>
+    public static void Notice(string text, float seconds = 1.6f)
+    {
+        if (instance != null) instance.ShowNotice(text, seconds);
+    }
+
     public static void SetPrompt(Object owner, string text)
     {
         if (instance == null) return;

@@ -50,11 +50,12 @@ public class OxygenSystem : MonoBehaviour
         if (battlePlayer != null && battlePlayer.IsDead) return;
         if (respawning) return;
 
-        IsInside = safeZone != null && safeZone.Contains(transform.position);
+        // 담장 안(앞마당 포함)에서는 산소가 줄지 않는다. 채워지지도 않는다 — 산소는 제작대에서 만든 산소통으로만 채운다.
+        IsInside = IsInCompound;
 
         if (IsInside)
         {
-            status.ModifyOxygen(refillPerSecond * Time.deltaTime);
+            if (refillPerSecond > 0f) status.ModifyOxygen(refillPerSecond * Time.deltaTime);
             if (status.CurrentOxygen > lowThreshold) { lowShown = false; emptyShown = false; }
             return;
         }

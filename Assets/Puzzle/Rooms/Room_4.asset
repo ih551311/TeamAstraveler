@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "4\uBC88 \uBC29"
   fragment: E
   order: 4
+  keyItemId: KEY_4
   requirements:
   - itemId: MAT_004
     count: 3

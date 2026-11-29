@@ -102,6 +102,23 @@ public class Door : MonoBehaviour
         InventoryManager inventory = InventoryManager.Instance;
         if (inventory == null) return;
 
+        // 열쇠가 정해진 방은 제작대에서 만든 열쇠가 있어야 열리고, 열쇠는 사라진다
+        if (!string.IsNullOrEmpty(room.keyItemId))
+        {
+            if (!inventory.Has(room.keyItemId, 1))
+            {
+                Sfx.Play("door_deny");
+                BattleManager.Notice("열쇠가 필요해요. 제작대에서 만들 수 있어요", 2.4f);
+                if (debugLog) Debug.Log($"[Door] 열 수 없음. 필요한 열쇠: {DescribeNeeds(inventory)}");
+                return;
+            }
+
+            inventory.RemoveItem(room.keyItemId, 1);
+            FragmentCollection.Add(room);
+            Open(true);
+            return;
+        }
+
         // 재료를 모두 갖췄는지 본다
         if (room.requirements != null)
         {
@@ -137,7 +154,9 @@ public class Door : MonoBehaviour
         {
             promptOwner = this;
             InventoryManager inventory = InventoryManager.Instance;
-            promptText.text = "F  문 열기\n필요한 재료  " + DescribeNeeds(inventory);
+            promptText.text = string.IsNullOrEmpty(room != null ? room.keyItemId : null)
+                ? "F  문 열기\n필요한 재료  " + DescribeNeeds(inventory)
+                : "F  문 열기\n필요한 열쇠  " + DescribeNeeds(inventory);
             promptText.gameObject.SetActive(true);
         }
         else if (promptOwner == this)
@@ -160,7 +179,18 @@ public class Door : MonoBehaviour
     public string DescribeNeeds(InventoryManager inventory)
     {
         var sb = new StringBuilder();
-        if (room == null || room.requirements == null) return "없음";
+        if (room == null) return "없음";
+
+        // 열쇠가 정해진 방은 열쇠 하나만 보여 준다
+        if (!string.IsNullOrEmpty(room.keyItemId))
+        {
+            var key = inventory != null && inventory.Database != null ? inventory.Database.Get(room.keyItemId) : null;
+            string keyLabel = key != null && !string.IsNullOrEmpty(key.displayName) ? key.displayName : room.keyItemId;
+            int haveKey = inventory != null ? inventory.GetCount(room.keyItemId) : 0;
+            return keyLabel + " " + haveKey + "/1";
+        }
+
+        if (room.requirements == null) return "없음";
 
         foreach (RoomData.Requirement need in room.requirements)
         {

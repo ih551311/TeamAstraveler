@@ -93,3 +93,13 @@ MonoBehaviour:
     volume: 0.7
     pitch: 1
     randomPitch: 1
+  - id: use_item
+    clip: {fileID: 8300000, guid: e89bf2b8a7e70f246a137eebd85c3ca9, type: 3}
+    volume: 0.7
+    pitch: 1
+    randomPitch: 0
+  - id: craft_done
+    clip: {fileID: 8300000, guid: a93bf83802737b542a557dc1eab948b7, type: 3}
+    volume: 0.8
+    pitch: 1
+    randomPitch: 0

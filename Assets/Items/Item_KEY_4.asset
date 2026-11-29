@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16d03da4987897048b8a2cafe4b25179, type: 3}
+  m_Name: Item_KEY_4
+  m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemData
+  id: KEY_4
+  displayName: "4\uBC88 \uBC29 \uC5F4\uC1E0"
+  description: "4\uBC88 \uBC29 \uBB38\uC744 \uC5EC\uB294 \uC5F4\uC1E0\uC608\uC694.
+    \uBB38 \uC55E\uC5D0\uC11C F\uB97C \uB204\uB974\uBA74 \uC4F0\uACE0 \uC5F4\uB824\uC694."
+  icon: {fileID: 121735095892752342, guid: 5467d647a3a5e1e45abefdc831153724, type: 3}
+  type: 3
+  maxStack: 1

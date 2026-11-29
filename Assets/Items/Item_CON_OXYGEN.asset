@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16d03da4987897048b8a2cafe4b25179, type: 3}
+  m_Name: Item_CON_OXYGEN
+  m_EditorClassIdentifier: GameFramework::GameFramework.Data.ItemData
+  id: CON_OXYGEN
+  displayName: "\uC0B0\uC18C\uD1B5"
+  description: "\uB9C8\uC6B0\uC2A4 \uC624\uB978\uCABD \uBC84\uD2BC\uC73C\uB85C \uC4F0\uBA74
+    \uC0B0\uC18C\uAC00 50 \uCC28\uC694."
+  icon: {fileID: 1919356562814202781, guid: d58193daad1ad6348b8175604a187971, type: 3}
+  type: 0
+  maxStack: 20

@@ -51,6 +51,7 @@ public class CursorLocker : MonoBehaviour
         LoadingScreen.IsLoading
         || MonitorMenu.IsOpen
         || InventoryScreen.IsOpen
+        || CraftingScreen.IsOpen
         || TutorialGuide.IsOpen
         || PauseMenu.IsPaused
         || HotbarUI.IsCursorFree;

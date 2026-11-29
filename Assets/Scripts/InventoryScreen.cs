@@ -63,7 +63,7 @@ public class InventoryScreen : MonoBehaviour
         }
 
         if (!keyboard[toggleKey].wasPressedThisFrame) return;
-        if (MonitorMenu.IsOpen || TutorialGuide.IsOpen || PauseMenu.IsPaused || LoadingScreen.IsLoading) return;
+        if (MonitorMenu.IsOpen || CraftingScreen.IsOpen || TutorialGuide.IsOpen || PauseMenu.IsPaused || LoadingScreen.IsLoading) return;
         if (BattlePlayer.Instance != null && BattlePlayer.Instance.IsDead) return;
 
         Open();

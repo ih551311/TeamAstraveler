@@ -28,7 +28,11 @@ public class RoomData : ScriptableObject
     [Tooltip("모니터에서 맞춰야 하는 순서 (0부터)")]
     public int order;
 
-    [Header("문 열기 조건 (우주에서 모은 재료)")]
-    [Tooltip("모두 갖추면 문이 열리고 재료는 사라진다. 비워 두면 그냥 열린다")]
+    [Header("문 열쇠")]
+    [Tooltip("이 방 문을 여는 열쇠 아이템의 id (예: KEY_1). 제작대에서 만든 열쇠를 쓰면 문이 열리고 열쇠는 사라진다. 비워 두면 아래 재료를 바로 쓴다")]
+    public string keyItemId;
+
+    [Header("열쇠를 만드는 재료 (제작대 레시피의 바탕)")]
+    [Tooltip("열쇠 레시피에 이 재료가 들어간다. 열쇠가 없는 방이면 이 재료를 모두 갖췄을 때 문이 바로 열린다")]
     public Requirement[] requirements;
 }
