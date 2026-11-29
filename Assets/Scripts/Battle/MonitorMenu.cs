@@ -10,7 +10,8 @@ public class MonitorMenu : MonoBehaviour
 {
     [Header("설정")]
     [SerializeField] private string battleSceneName = "LunarBattleScene";
-    [SerializeField] private float interactiveDistance = 12f;
+    [Tooltip("모니터에서 이 거리 안이면 안내가 뜨고 F로 열 수 있다")]
+    [SerializeField] private float interactiveDistance = 18f;
     [SerializeField] private Key interactKey = Key.F;
 
     [Header("화면 (Canvas에 만들어 둔 것)")]
@@ -83,10 +84,11 @@ public class MonitorMenu : MonoBehaviour
         if (cipherPanel != null) cipherPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
 
-        // 메뉴를 누르는 동안 카메라가 돌고 캐릭터가 걷지 않게 멈춘다
+        // 메뉴를 누르는 동안 카메라가 돌고 캐릭터가 걷지 않게 멈춘다.
+        // 이동 스크립트를 꺼 버리면 걷던 속도가 그대로 남아 캐릭터가 미끄러져 나가므로, "상호작용 중" 상태로 바꿔서 멈춘다.
         if (orbitCamera == null) orbitCamera = FindAnyObjectByType<ThirdPersonCamera>();
         if (orbitCamera != null) orbitCamera.enabled = false;
-        if (playerController != null) playerController.enabled = false;
+        if (playerController != null) playerController.ChangeState(PlayerState.Interact);
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -101,7 +103,7 @@ public class MonitorMenu : MonoBehaviour
         if (cipherPanel != null) cipherPanel.SetActive(false);
 
         if (orbitCamera != null) orbitCamera.enabled = true;
-        if (playerController != null) playerController.enabled = true;
+        if (playerController != null) playerController.ChangeState(PlayerState.Normal);
     }
 
     private void OnDisable()

@@ -304,7 +304,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: d7afaa08e50f87744938f52e01e12056, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}
@@ -1165,7 +1165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: fe452db0f08cc024ab934f23f1361d7f, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}
@@ -3248,7 +3248,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: 7d31984f3615d3644847beb1c38a6834, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}
@@ -7257,7 +7257,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: 7cf42e780f40dfa4d985e58e1333fb78, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}
@@ -9065,7 +9065,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonitorMenu
   battleSceneName: LunarBattleScene
-  interactiveDistance: 12
+  interactiveDistance: 18
   interactKey: 20
   promptObject: {fileID: 51287855}
   menuPanel: {fileID: 785348225}
@@ -14574,7 +14574,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: 6202008c4328e5b468e7961f19bfba14, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}
@@ -16966,7 +16966,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: 6c11196f20b8f6d40b33b48d9d86310e, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}
@@ -18362,7 +18362,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   room: {fileID: 11400000, guid: 09debd850e54dfb439821d0ded94af56, type: 2}
-  interactiveDistance: 6
+  interactiveDistance: 9
   interactKey: 20
   promptText: {fileID: 1746480773}
   openTarget: {fileID: 0}

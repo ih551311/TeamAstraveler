@@ -44,7 +44,7 @@ public class ThirdPersonCamera : MonoBehaviour
         }
 
         // [변경] 핫바 드래그를 위해 커서가 풀려 있는 동안은 카메라를 돌리지 않는다
-        if (!HotbarUI.IsCursorFree)
+        if (!HotbarUI.IsCursorFree && !CursorLocker.JustChanged)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 

@@ -387,7 +387,7 @@ public class GravityPlayerController : MonoBehaviour
     {
         currentState = newState;
 
-        Debug.Log("현재 상태 : " + currentState);
+        // 상호작용 중에는 입력을 받지 않으므로, 걷던 속도와 걷는 동작이 곧바로 멈춘다 (Update, FixedUpdate가 계속 돈다)
     }
 
 }

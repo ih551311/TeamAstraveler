@@ -12854,7 +12854,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneExit
   targetSceneName: TestScene
-  interactiveDistance: 10
+  interactiveDistance: 14
   prompt: "F  \uAE30\uC9C0\uB85C \uB3CC\uC544\uAC00\uAE30 (\uC0B0\uC18C \uCDA9\uC804)"
 --- !u!23 &2023465654
 MeshRenderer:
