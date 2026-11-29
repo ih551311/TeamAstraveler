@@ -17,6 +17,8 @@ public class MonitorMenu : MonoBehaviour
     [SerializeField] private GameObject promptObject;
     [SerializeField] private GameObject menuPanel;
     [SerializeField] private GameObject cipherPanel;
+    [Tooltip("지도 화면")]
+    [SerializeField] private GameObject mapPanel;
     [SerializeField] private CipherPuzzle cipherPuzzle;
 
     private Transform player;
@@ -40,6 +42,7 @@ public class MonitorMenu : MonoBehaviour
         if (promptObject != null) promptObject.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);
+        if (mapPanel != null) mapPanel.SetActive(false);
     }
 
     private void Update()
@@ -81,6 +84,7 @@ public class MonitorMenu : MonoBehaviour
         IsOpen = true;
         if (promptObject != null) promptObject.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);
+        if (mapPanel != null) mapPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
 
         // 메뉴를 누르는 동안 카메라가 돌고 캐릭터가 걷지 않게 멈춘다.
@@ -100,6 +104,7 @@ public class MonitorMenu : MonoBehaviour
         LastCloseFrame = Time.frameCount;
         if (menuPanel != null) menuPanel.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);
+        if (mapPanel != null) mapPanel.SetActive(false);
 
         if (orbitCamera != null) orbitCamera.enabled = true;
         if (playerController != null) playerController.ChangeState(PlayerState.Normal);
@@ -120,9 +125,16 @@ public class MonitorMenu : MonoBehaviour
         if (cipherPuzzle != null) cipherPuzzle.Open();
     }
 
+    public void OnClickMap()
+    {
+        if (menuPanel != null) menuPanel.SetActive(false);
+        if (mapPanel != null) mapPanel.SetActive(true);
+    }
+
     public void OnClickBack()
     {
         if (cipherPanel != null) cipherPanel.SetActive(false);
+        if (mapPanel != null) mapPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
     }
 

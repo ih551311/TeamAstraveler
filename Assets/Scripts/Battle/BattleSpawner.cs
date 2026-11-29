@@ -23,6 +23,12 @@ public class BattleSpawner : MonoBehaviour
     [Tooltip("시작할 때 바로 가득 채울지")]
     [SerializeField] private bool fillAtStart = true;
 
+    [Header("멀리 있으면 쉬기 (맵이 넓어서 가까운 곳만 움직이게)")]
+    [Tooltip("플레이어가 이 거리 안에 있을 때만 적을 내놓는다")]
+    [SerializeField] private float activeRange = 420f;
+    [Tooltip("플레이어가 이보다 멀어지면 이 스포너의 적을 치운다. 가까이 오면 다시 내놓는다")]
+    [SerializeField] private float despawnRange = 540f;
+
     private readonly List<BattleEnemy> alive = new List<BattleEnemy>();
     private float timer;
 
@@ -36,6 +42,27 @@ public class BattleSpawner : MonoBehaviour
     private void Update()
     {
         alive.RemoveAll(e => e == null);
+
+        // 플레이어가 멀리 있으면 쉰다: 아주 멀면 적을 치우고, 조금 멀면 새로 내놓지 않는다
+        BattlePlayer pl = BattlePlayer.Instance;
+        if (pl != null)
+        {
+            Vector3 away = pl.transform.position - transform.position;
+            away.y = 0f;
+            float d = away.magnitude;
+            if (d > despawnRange)
+            {
+                if (alive.Count > 0)
+                {
+                    foreach (BattleEnemy e in alive) if (e != null) Destroy(e.gameObject);
+                    alive.Clear();
+                }
+                initialFillPending = true;
+                timer = 0f;
+                return;
+            }
+            if (d > activeRange) return;
+        }
 
         // 처음에는 플레이어가 멀리 있을 때 가득 채운다 (시작 위치 가까이에서 갑자기 생기지 않게)
         if (initialFillPending)
