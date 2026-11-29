@@ -37,7 +37,7 @@ public static class BaseShellSetup
         Material roof = Mat("ShellRoof", new Color(0.42f, 0.46f, 0.52f), Color.black, 0.3f, 0.3f);
         Material hazard = Mat("ShellHazard", new Color(0.95f, 0.72f, 0.1f), Color.black, 0f, 0.3f);
         Material cyan = Mat("ShellCyan", new Color(0.2f, 0.85f, 1f), new Color(0.3f, 1.4f, 2.2f), 0f, 0.6f);
-        Material panel = Mat("ShellPanel", new Color(0.9f, 0.97f, 1f), new Color(1.3f, 1.4f, 1.5f), 0f, 0.5f);
+        Material panel = Mat("ShellPanel", new Color(0.9f, 0.97f, 1f), new Color(0.85f, 0.95f, 1.05f), 0f, 0.5f);
         Material status = Mat("ShellStatus", new Color(1f, 0.2f, 0.15f), new Color(3f, 0.6f, 0.45f), 0f, 0.5f);
 
         // ---------- 정문 ----------
@@ -104,8 +104,12 @@ public static class BaseShellSetup
             for (int iz = -2; iz <= 2; iz++)
             {
                 Vector3 p = new Vector3(ix * 40f, -0.2f, iz * 40f);
-                GameObject pn = Cube("Panel_" + ix + "_" + iz, lights.transform, p, new Vector3(10f, 0.4f, 10f), panel, false);
-                pn.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                // 가운데 홀 천창 자리에는 조명판을 두지 않는다 (구멍으로 하얀 판이 보인다). 불빛만 둔다.
+                if (!(ix == 0 && iz == 0))
+                {
+                    GameObject pn = Cube("Panel_" + ix + "_" + iz, lights.transform, p, new Vector3(10f, 0.4f, 10f), panel, false);
+                    pn.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
 
                 GameObject lo = new GameObject("Light_" + ix + "_" + iz);
                 lo.transform.SetParent(lights.transform, false);

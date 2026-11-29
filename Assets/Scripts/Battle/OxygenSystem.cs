@@ -16,8 +16,8 @@ public class OxygenSystem : MonoBehaviour
     [SerializeField] private float refillPerSecond = 20f;
 
     [Header("기지 밖")]
-    [Tooltip("1초에 줄어드는 양. 0.55면 약 3분에 바닥난다")]
-    [SerializeField] private float drainPerSecond = 0.55f;
+    [Tooltip("1초에 줄어드는 양. 1.0이면 총량 70이 약 70초에 바닥난다")]
+    [SerializeField] private float drainPerSecond = 1.0f;
     [Tooltip("산소가 바닥났을 때 1초에 닳는 체력")]
     [SerializeField] private float suffocateDamagePerSecond = 4f;
     [SerializeField] private float lowThreshold = 25f;
