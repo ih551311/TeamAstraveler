@@ -85,6 +85,7 @@ public class CraftingScreen : MonoBehaviour
 
         open = true;
         IsOpen = true;
+        Sfx.Play("ui_open");
         openFrame = Time.frameCount;
         selected = Mathf.Clamp(selected, 0, Mathf.Max(0, database.recipes.Length - 1));
         if (panel != null) panel.SetActive(true);
@@ -103,6 +104,7 @@ public class CraftingScreen : MonoBehaviour
     {
         open = false;
         IsOpen = false;
+        Sfx.Play("ui_close");
         LastCloseFrame = Time.frameCount;
         if (panel != null) panel.SetActive(false);
 

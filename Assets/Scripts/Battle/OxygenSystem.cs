@@ -41,6 +41,7 @@ public class OxygenSystem : MonoBehaviour
     private bool lowShown;
     private bool emptyShown;
     private bool respawning;
+    private float nextAlarmTime;
 
     private void Update()
     {
@@ -62,6 +63,16 @@ public class OxygenSystem : MonoBehaviour
 
         status.ModifyOxygen(-drainPerSecond * Time.deltaTime);
         float oxygen = status.CurrentOxygen;
+
+        // 산소통을 써서 다시 넉넉해지면, 다음에 또 부족해질 때 경고가 다시 뜨게 한다
+        if (oxygen > lowThreshold) { lowShown = false; emptyShown = false; }
+
+        // 부족하면 삐삐 경고음 (바닥나면 더 자주)
+        if (oxygen <= lowThreshold && Time.time >= nextAlarmTime)
+        {
+            nextAlarmTime = Time.time + (oxygen <= 0f ? 1.5f : 4f);
+            Sfx.Play("o2_alarm");
+        }
 
         if (!lowShown && oxygen <= lowThreshold)
         {

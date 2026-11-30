@@ -103,3 +103,58 @@ MonoBehaviour:
     volume: 0.8
     pitch: 1
     randomPitch: 0
+  - id: step_metal
+    clip: {fileID: 8300000, guid: bb1755c7be916c44a8c5b5cbc64b5179, type: 3}
+    volume: 0.32
+    pitch: 1
+    randomPitch: 1
+  - id: step_dust
+    clip: {fileID: 8300000, guid: 5d0a86576de78fb4d8f66975d721869f, type: 3}
+    volume: 0.4
+    pitch: 1
+    randomPitch: 1
+  - id: jump
+    clip: {fileID: 8300000, guid: ed645958cd162e34ca07045f68c70606, type: 3}
+    volume: 0.45
+    pitch: 1
+    randomPitch: 1
+  - id: land
+    clip: {fileID: 8300000, guid: 43ab21cd43cbc264dab2af871130515a, type: 3}
+    volume: 0.55
+    pitch: 1
+    randomPitch: 1
+  - id: spider_bite
+    clip: {fileID: 8300000, guid: 802f1fd63ea14b64c8202638d45802fb, type: 3}
+    volume: 0.8
+    pitch: 1
+    randomPitch: 1
+  - id: spider_alert
+    clip: {fileID: 8300000, guid: 2d741464b12aaea4d8bbca7041c0be5a, type: 3}
+    volume: 0.7
+    pitch: 1
+    randomPitch: 1
+  - id: gate_move
+    clip: {fileID: 8300000, guid: e85bee9ad4a5c9e4ba658b96edd8803e, type: 3}
+    volume: 0.85
+    pitch: 1
+    randomPitch: 0
+  - id: ui_open
+    clip: {fileID: 8300000, guid: 04a70c38e2abf354ea6126fc7ce821bb, type: 3}
+    volume: 0.5
+    pitch: 1
+    randomPitch: 0
+  - id: ui_close
+    clip: {fileID: 8300000, guid: 28c5ae0b5e52de547980e124ed92e3c4, type: 3}
+    volume: 0.45
+    pitch: 1
+    randomPitch: 0
+  - id: o2_alarm
+    clip: {fileID: 8300000, guid: eb120ef92249c154a8b4940e14fda40a, type: 3}
+    volume: 0.55
+    pitch: 1
+    randomPitch: 0
+  - id: player_die
+    clip: {fileID: 8300000, guid: 14f09d2d93a1f8c40bf5e5eeb150ea16, type: 3}
+    volume: 0.9
+    pitch: 1
+    randomPitch: 0

@@ -73,6 +73,7 @@ public class InventoryScreen : MonoBehaviour
     {
         open = true;
         IsOpen = true;
+        Sfx.Play("ui_open");
         if (panel != null) panel.SetActive(true);
 
         // 열어 둔 동안은 카메라가 돌지 않고 캐릭터가 걷지 않게 멈춘다 (모니터 메뉴와 같은 방식)
@@ -88,6 +89,7 @@ public class InventoryScreen : MonoBehaviour
     {
         open = false;
         IsOpen = false;
+        Sfx.Play("ui_close");
         LastCloseFrame = Time.frameCount;
         if (panel != null) panel.SetActive(false);
         if (tooltipText != null) tooltipText.text = "";

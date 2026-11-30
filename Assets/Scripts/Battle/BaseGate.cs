@@ -55,8 +55,8 @@ public class BaseGate : MonoBehaviour
             diff.y = 0f;
             float d = diff.magnitude;
 
-            if (!wantOpen && d <= openDistance) { wantOpen = true; Sfx.Play3D("door_open", transform.position, 80f); }
-            else if (wantOpen && d >= closeDistance) { wantOpen = false; Sfx.Play3D("door_open", transform.position, 80f); }
+            if (!wantOpen && d <= openDistance) { wantOpen = true; Sfx.Play3D("gate_move", transform.position, 90f); }
+            else if (wantOpen && d >= closeDistance) { wantOpen = false; Sfx.Play3D("gate_move", transform.position, 90f); }
         }
 
         float target = wantOpen ? 1f : 0f;

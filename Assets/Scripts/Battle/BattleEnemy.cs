@@ -53,6 +53,8 @@ public class BattleEnemy : MonoBehaviour
     private Transform player;
     private float lastAttackTime = -999f;
     private float nextRangedTime;
+    private bool wasChasing;
+    private float nextAlertTime;
     private float knockTimer;
     private Vector3 knockVelocity;
     private float hitFlashTimer;
@@ -165,6 +167,15 @@ public class BattleEnemy : MonoBehaviour
         toPlayer.y = 0f;
         float distance = toPlayer.magnitude;
 
+        // 처음 나를 알아챘을 때 쉬익 하고 위협한다 (너무 자주 울리지 않게 쉬는 시간을 둔다)
+        bool chasing = distance <= detectRange && distance >= 0.01f;
+        if (chasing && !wasChasing && Time.time >= nextAlertTime)
+        {
+            nextAlertTime = Time.time + 8f;
+            Sfx.Play3D("spider_alert", transform.position, 80f);
+        }
+        wasChasing = chasing;
+
         if (distance > detectRange || distance < 0.01f)
         {
             velocity.x = 0f;
@@ -192,6 +203,7 @@ public class BattleEnemy : MonoBehaviour
             {
                 lastAttackTime = Time.time;
                 if (animator != null) animator.SetTrigger("Attack");
+                Sfx.Play3D("spider_bite", transform.position, 60f);
                 BattlePlayer.Instance.TakeDamage(damage);
             }
         }

@@ -82,6 +82,7 @@ public class MonitorMenu : MonoBehaviour
     {
         isOpen = true;
         IsOpen = true;
+        Sfx.Play("ui_open");
         if (promptObject != null) promptObject.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);
         if (mapPanel != null) mapPanel.SetActive(false);
@@ -101,6 +102,7 @@ public class MonitorMenu : MonoBehaviour
     {
         isOpen = false;
         IsOpen = false;
+        Sfx.Play("ui_close");
         LastCloseFrame = Time.frameCount;
         if (menuPanel != null) menuPanel.SetActive(false);
         if (cipherPanel != null) cipherPanel.SetActive(false);

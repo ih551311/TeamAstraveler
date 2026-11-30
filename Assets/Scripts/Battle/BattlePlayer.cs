@@ -346,7 +346,7 @@ public class BattlePlayer : MonoBehaviour
 
     private void ApplyDamage(float amount)
     {
-        if (amount >= 1f) Sfx.Play("player_hurt");   // 산소 부족처럼 조금씩 닳는 것은 소리 없음
+        if (amount >= 1f && Hp - amount > 0f) Sfx.Play("player_hurt");   // 산소 부족처럼 조금씩 닳는 것은 소리 없음, 죽을 때는 죽는 소리만
         if (PlayerStatus.Instance != null) PlayerStatus.Instance.ModifyHealth(-amount);
         else localHp = Mathf.Max(0f, localHp - amount);
 
@@ -355,6 +355,7 @@ public class BattlePlayer : MonoBehaviour
         if (Hp <= 0f)
         {
             IsDead = true;
+            Sfx.Play("player_die");
             Died?.Invoke();
         }
     }

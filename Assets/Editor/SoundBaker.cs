@@ -41,6 +41,17 @@ public static class SoundBaker
             ("spit", Spit(), 0.7f, true),   // 거미가 침을 뱉는 소리 (맨 끝에 둬야 앞의 소리가 바뀌지 않는다)
             ("use_item", UseItem(), 0.7f, false),    // 산소통/회복 키트를 쓰는 소리
             ("craft_done", CraftDone(), 0.8f, false), // 제작이 끝나는 소리
+            ("step_metal", StepMetal(), 0.32f, true),   // 기지 안 발소리
+            ("step_dust", StepDust(), 0.4f, true),      // 달 표면 발소리
+            ("jump", Jump(), 0.45f, true),
+            ("land", Land(), 0.55f, true),
+            ("spider_bite", SpiderBite(), 0.8f, true),  // 거미가 깨무는 소리
+            ("spider_alert", SpiderAlert(), 0.7f, true),// 거미가 나를 알아챘을 때
+            ("gate_move", GateMove(), 0.85f, false),    // 기지 정문이 미끄러지는 소리
+            ("ui_open", UiOpen(), 0.5f, false),         // 화면(인벤토리, 제작대, 모니터)을 열 때
+            ("ui_close", UiClose(), 0.45f, false),
+            ("o2_alarm", O2Alarm(), 0.55f, false),      // 산소 부족 경고음
+            ("player_die", PlayerDie(), 0.9f, false),
         };
 
         var library = AssetDatabase.LoadAssetAtPath<SoundLibrary>("Assets/Resources/SoundLibrary.asset");
@@ -202,6 +213,107 @@ public static class SoundBaker
         Sweep(b, 0f, 0.06f, 220f, 90f, 0.5f, 1, 2f);
         Tone(b, 0.09f, 0.5f, Hz(7), 0.3f);
         Tone(b, 0.2f, 0.45f, Hz(14), 0.28f);
+        return b;
+    }
+
+    // 금속 바닥: 짧은 딱 + 살짝 울리는 쇳소리
+    private static float[] StepMetal()
+    {
+        float[] b = Buf(0.18f);
+        NoiseBurst(b, 0f, 0.05f, 0.6f, 0.3f, 0.9f, 3f);
+        Sweep(b, 0f, 0.16f, 520f, 480f, 0.08f, 3, 3f);
+        Sweep(b, 0f, 0.08f, 140f, 90f, 0.35f, 0, 3f);
+        return b;
+    }
+
+    // 먼지 바닥: 낮고 부드러운 사각 소리
+    private static float[] StepDust()
+    {
+        float[] b = Buf(0.16f);
+        NoiseBurst(b, 0f, 0.13f, 0.18f, 0.05f, 1.4f, 2.5f);
+        Sweep(b, 0f, 0.07f, 110f, 70f, 0.3f, 0, 3f);
+        return b;
+    }
+
+    private static float[] Jump()
+    {
+        float[] b = Buf(0.22f);
+        NoiseBurst(b, 0f, 0.2f, 0.1f, 0.35f, 0.8f, 1.5f);
+        Sweep(b, 0f, 0.12f, 160f, 260f, 0.15f, 0, 2f);
+        return b;
+    }
+
+    private static float[] Land()
+    {
+        float[] b = Buf(0.25f);
+        NoiseBurst(b, 0f, 0.18f, 0.3f, 0.04f, 1.3f, 2.5f);
+        Sweep(b, 0f, 0.15f, 120f, 55f, 0.55f, 0, 2.5f);
+        return b;
+    }
+
+    // 딱딱딱 하는 이빨 소리 + 쉭
+    private static float[] SpiderBite()
+    {
+        float[] b = Buf(0.32f);
+        for (int i = 0; i < 3; i++) NoiseBurst(b, i * 0.045f, 0.03f, 0.95f, 0.7f, 0.9f, 3f);
+        NoiseBurst(b, 0.12f, 0.18f, 0.8f, 0.4f, 0.55f, 2f);
+        Sweep(b, 0.12f, 0.15f, 240f, 120f, 0.3f, 1, 2f);
+        return b;
+    }
+
+    // 쉬이익 올라가는 위협 소리
+    private static float[] SpiderAlert()
+    {
+        float[] b = Buf(0.55f);
+        NoiseBurst(b, 0f, 0.5f, 0.55f, 0.95f, 0.7f, 1.2f);
+        Sweep(b, 0f, 0.45f, 200f, 320f, 0.12f, 2, 1.5f);
+        for (int i = 0; i < 5; i++) NoiseBurst(b, 0.05f + i * 0.08f, 0.02f, 0.95f, 0.8f, 0.5f, 3f);
+        return b;
+    }
+
+    // 정문: 공기 빠지는 소리 + 낮게 웅 하는 모터
+    private static float[] GateMove()
+    {
+        float[] b = Buf(1.0f);
+        NoiseBurst(b, 0f, 0.35f, 0.9f, 0.5f, 0.6f, 1.5f);          // 칙
+        Sweep(b, 0.05f, 0.9f, 75f, 95f, 0.35f, 2, 0.9f);            // 모터
+        Sweep(b, 0.05f, 0.9f, 150f, 190f, 0.08f, 3, 0.9f);
+        Sweep(b, 0.82f, 0.15f, 120f, 60f, 0.45f, 0, 2.5f);          // 멈출 때 쿵
+        return b;
+    }
+
+    private static float[] UiOpen()
+    {
+        float[] b = Buf(0.18f);
+        Tone(b, 0f, 0.08f, Hz(7), 0.3f);
+        Tone(b, 0.06f, 0.11f, Hz(14), 0.28f);
+        return b;
+    }
+
+    private static float[] UiClose()
+    {
+        float[] b = Buf(0.16f);
+        Tone(b, 0f, 0.07f, Hz(14), 0.26f);
+        Tone(b, 0.05f, 0.1f, Hz(7), 0.26f);
+        return b;
+    }
+
+    // 삐-삐
+    private static float[] O2Alarm()
+    {
+        float[] b = Buf(0.5f);
+        Sweep(b, 0f, 0.14f, 880f, 880f, 0.3f, 3, 0.6f);
+        Sweep(b, 0.22f, 0.14f, 880f, 880f, 0.3f, 3, 0.6f);
+        return b;
+    }
+
+    private static float[] PlayerDie()
+    {
+        float[] b = Buf(1.4f);
+        Tone(b, 0f, 0.4f, Hz(-2), 0.35f);
+        Tone(b, 0.3f, 0.45f, Hz(-7), 0.35f);
+        Tone(b, 0.6f, 0.75f, Hz(-14), 0.38f);
+        NoiseBurst(b, 0f, 0.5f, 0.3f, 0.05f, 0.5f, 2f);
         return b;
     }
 

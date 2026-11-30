@@ -21,7 +21,7 @@ namespace GameFramework.Services
         [SerializeField] private SoundLibrary library;
         [SerializeField] private AudioMixerGroup bgmGroup;   // 선택: AudioMixer 사용 시 연결
         [SerializeField] private AudioMixerGroup sfxGroup;
-        [SerializeField] private int sfxSourceCount = 12;    // 동시 재생 한도
+        [SerializeField] private int sfxSourceCount = 24;    // 동시 재생 한도
         [SerializeField] private float bgmFadeTime = 0.8f;
 
         private AudioSource _bgmA, _bgmB;
@@ -128,11 +128,15 @@ namespace GameFramework.Services
             var entry = library?.Get(id);
             if (entry == null || entry.clip == null) { Debug.LogWarning($"[Sound] SFX 없음: {id}"); return; }
 
+            // 소리마다 자기 스피커 하나를 쓴다. (같은 스피커를 돌려 쓰면 앞 소리의 위치나 2D/3D가 바뀌어 튄다)
             var src = NextSfxSource();
+            src.transform.SetParent(transform, false);
             src.transform.localPosition = Vector3.zero;
             src.spatialBlend = 0f; // 2D
             src.pitch = entry.randomPitch ? entry.pitch + Random.Range(-0.1f, 0.1f) : entry.pitch;
-            src.PlayOneShot(entry.clip, entry.volume * SfxVolume);
+            src.clip = entry.clip;
+            src.volume = entry.volume * SfxVolume;
+            src.Play();
         }
 
         public void PlaySFX3D(string id, Vector3 position, float maxDistance = 30f)
@@ -143,13 +147,30 @@ namespace GameFramework.Services
             var src = NextSfxSource();
             src.transform.position = position;
             src.spatialBlend = 1f; // 3D
+            // 이 게임은 캐릭터와 거리가 커서, 기본(로그) 감쇠면 몇 칸만 떨어져도 거의 안 들린다.
+            // 가까운 곳(최대 거리의 30%)까지는 그대로 크게, 그 뒤로는 고르게 작아지게 한다.
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = maxDistance * 0.3f;
             src.maxDistance = maxDistance;
+            src.dopplerLevel = 0f;
             src.pitch = entry.randomPitch ? entry.pitch + Random.Range(-0.1f, 0.1f) : entry.pitch;
-            src.PlayOneShot(entry.clip, entry.volume * SfxVolume);
+            src.clip = entry.clip;
+            src.volume = entry.volume * SfxVolume;
+            src.Play();
         }
 
+        // 지금 아무것도 틀지 않는 스피커를 고른다. 모두 바쁘면 가장 오래된 것을 쓴다.
         private AudioSource NextSfxSource()
         {
+            for (int i = 0; i < _sfxSources.Count; i++)
+            {
+                int k = (_sfxIndex + i) % _sfxSources.Count;
+                if (!_sfxSources[k].isPlaying)
+                {
+                    _sfxIndex = (k + 1) % _sfxSources.Count;
+                    return _sfxSources[k];
+                }
+            }
             var src = _sfxSources[_sfxIndex];
             _sfxIndex = (_sfxIndex + 1) % _sfxSources.Count;
             return src;

@@ -17,7 +17,7 @@ public class OxygenNotice : MonoBehaviour
         if (text != null) text.gameObject.SetActive(false);
         if (oxygen == null) return;
 
-        oxygen.Low += () => Show("산소가 부족해요! 산소통을 쓰거나(오른쪽 버튼) 기지로 돌아가세요");
+        oxygen.Low += () => Show("산소가 부족해요! 산소통을 쓰거나 기지 안으로 피하세요");
         oxygen.Empty += () => Show("산소가 바닥났어요! 산소통을 쓰지 않으면 체력이 닳아요");
         oxygen.Died += () => Show("쓰러졌어요. 기지에서 다시 시작합니다");
     }

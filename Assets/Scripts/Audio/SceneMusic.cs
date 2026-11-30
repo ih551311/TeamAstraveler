@@ -55,6 +55,8 @@ public class SceneMusic : MonoBehaviour
 
     private OxygenSystem oxygen;
     private float nextZoneCheck;
+    private bool lastInside = true;
+    private float zoneSince;
 
     // 게임 씬에서는 기지 안이면 기지 음악, 밖이면 전투 음악
     private void UpdateZoneMusic()
@@ -65,7 +67,12 @@ public class SceneMusic : MonoBehaviour
 
         if (oxygen == null) oxygen = FindFirstObjectByType<OxygenSystem>();
         if (oxygen == null) return;
-        SoundManager.Instance.PlayBGM(oxygen.IsInCompound ? "bgm_hub" : "bgm_battle");
+
+        // 문 앞에서 왔다 갔다 할 때 음악이 계속 바뀌지 않게, 같은 곳에 1.2초 이상 있어야 바꾼다
+        bool inside = oxygen.IsInCompound;
+        if (inside != lastInside) { lastInside = inside; zoneSince = Time.unscaledTime; }
+        if (Time.unscaledTime - zoneSince < 1.2f && SoundManager.Instance.CurrentBgmId != null) return;
+        SoundManager.Instance.PlayBGM(inside ? "bgm_hub" : "bgm_battle");
     }
 
     // 버튼을 눌렀다 떼면 클릭 소리
