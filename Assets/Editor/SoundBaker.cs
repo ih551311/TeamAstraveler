@@ -29,8 +29,11 @@ public static class SoundBaker
             ("enemy_die", EnemyDie(), 0.8f, false),
             ("player_hurt", Hurt(), 0.8f, false),
             ("pickup", Pickup(), 0.7f, false),
-            ("door_open", DoorOpen(), 0.9f, false),
-            ("door_deny", DoorDeny(), 0.7f, false),
+            // 문 소리는 에셋 'Door, Cabinet and Locker Sound Pack (Free)'를 다듬어서(앞뒤 무음 자르기, 크기 맞추기) 쓴다
+            ("door_open", FromPack("Window Sliding Open Furniture Moving 3", 1.4f, 0.9f, 0.3f), 0.9f, false),  // 방 문이 옆으로 열림
+            ("door_deny", FromPack("Locked Door 2", 1.1f, 0.9f, 0.25f), 0.8f, false),                          // 잠겨서 덜컹
+            ("unlock", FromPack("Unlock 3", 0.9f, 0.9f, 0.15f), 0.85f, false),                                  // 열쇠로 잠금이 풀림
+            ("ui_deny", DoorDeny(), 0.7f, false),                                                               // 제작할 수 없을 때(합성음)
             ("ui_click", Click(), 0.6f, false),
             ("success", Success(), 0.9f, false),
             ("fail", Fail(), 0.8f, false),
@@ -449,6 +452,68 @@ public static class SoundBaker
     }
 
     // ===================== WAV 쓰기 =====================
+
+    // 에셋 소리를 불러와서 한 소리(mono, 22050Hz)로 만든다: 앞뒤의 조용한 부분을 자르고, 최대 길이로 줄이고,
+    // 가장 큰 곳이 peak가 되게 키우고, 끝은 fadeOut초 동안 서서히 줄인다.
+    private static float[] FromPack(string name, float maxSeconds, float peak, float fadeOut)
+    {
+        string[] guids = AssetDatabase.FindAssets(name + " t:AudioClip", new[] { "Assets/Door, Cabinet and Locker Sound Pack (Free)" });
+        AudioClip clip = null;
+        foreach (string g in guids)
+        {
+            string p = AssetDatabase.GUIDToAssetPath(g);
+            if (Path.GetFileNameWithoutExtension(p) == name) { clip = AssetDatabase.LoadAssetAtPath<AudioClip>(p); break; }
+        }
+        if (clip == null) { Debug.LogError("[소리 굽기] 에셋 소리를 못 찾음: " + name); return new float[Rate / 10]; }
+
+        float[] raw = new float[clip.samples * clip.channels];
+        clip.GetData(raw, 0);
+        int ch = clip.channels;
+        int frames = clip.samples;
+
+        // mono로 섞기
+        float[] mono = new float[frames];
+        for (int i = 0; i < frames; i++)
+        {
+            float s = 0f;
+            for (int c = 0; c < ch; c++) s += raw[i * ch + c];
+            mono[i] = s / ch;
+        }
+
+        float max = 0f;
+        foreach (float v in mono) max = Mathf.Max(max, Mathf.Abs(v));
+        float gate = max * 0.04f;
+
+        int start = 0, end = frames - 1;
+        while (start < frames && Mathf.Abs(mono[start]) < gate) start++;
+        while (end > start && Mathf.Abs(mono[end]) < gate) end--;
+        start = Mathf.Max(0, start - (int)(clip.frequency * 0.01f));
+        end = Mathf.Min(frames - 1, end + (int)(clip.frequency * 0.12f));
+
+        int srcLen = Mathf.Min(end - start + 1, (int)(maxSeconds * clip.frequency));
+        int outLen = Mathf.Max(1, (int)(srcLen * (double)Rate / clip.frequency));
+        float[] outBuf = new float[outLen];
+        float outPeak = 0f;
+        for (int i = 0; i < outLen; i++)
+        {
+            double pos = start + i * (double)clip.frequency / Rate;
+            int i0 = (int)pos; int i1 = Mathf.Min(frames - 1, i0 + 1);
+            float f = (float)(pos - i0);
+            float v = mono[Mathf.Min(frames - 1, i0)] * (1f - f) + mono[i1] * f;
+            outBuf[i] = v;
+            outPeak = Mathf.Max(outPeak, Mathf.Abs(v));
+        }
+        float gain = outPeak > 0.0001f ? peak / outPeak : 1f;
+        int fade = Mathf.Min(outLen, (int)(fadeOut * Rate));
+        for (int i = 0; i < outLen; i++)
+        {
+            float v = outBuf[i] * gain;
+            int fromEnd = outLen - 1 - i;
+            if (fromEnd < fade) v *= fromEnd / (float)fade;
+            outBuf[i] = v;
+        }
+        return outBuf;
+    }
 
     private static void WriteWav(string path, float[] data)
     {

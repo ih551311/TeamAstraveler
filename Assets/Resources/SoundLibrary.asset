@@ -50,6 +50,16 @@ MonoBehaviour:
     randomPitch: 0
   - id: door_deny
     clip: {fileID: 8300000, guid: f9f8f5e6e5508ca4e851bd8eaf08d01d, type: 3}
+    volume: 0.8
+    pitch: 1
+    randomPitch: 0
+  - id: unlock
+    clip: {fileID: 8300000, guid: cf68a14e0919a6948a940d52719105db, type: 3}
+    volume: 0.85
+    pitch: 1
+    randomPitch: 0
+  - id: ui_deny
+    clip: {fileID: 8300000, guid: 0ff91119c65106e4fbe2221095fe8215, type: 3}
     volume: 0.7
     pitch: 1
     randomPitch: 0

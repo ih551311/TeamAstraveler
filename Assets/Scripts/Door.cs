@@ -122,6 +122,7 @@ public class Door : MonoBehaviour
             }
 
             inventory.RemoveItem(room.keyItemId, 1);
+            Sfx.Play3D("unlock", transform.position, 80f);   // 철컥, 잠금이 풀린 뒤에 문이 열린다
             FragmentCollection.Add(room);
             Open(true);
             return;
@@ -230,7 +231,7 @@ public class Door : MonoBehaviour
     {
         isOpen = true;
         SetHiddenObjects(true);   // 방 안의 글자가 보이기 시작한다
-        if (announce) Sfx.Play3D("door_open", transform.position, 80f);
+        if (announce) Invoke(nameof(PlaySlideSound), 0.45f);   // 잠금 소리 다음에 문이 미끄러지는 소리
 
         if (announce && debugLog)
             Debug.Log($"[Door] {room.displayName} 열림. 글자 조각 획득: \"{room.fragment}\"");
@@ -254,8 +255,15 @@ public class Door : MonoBehaviour
         }
     }
 
+    private void PlaySlideSound()
+    {
+        Sfx.Play3D("door_open", transform.position, 80f);
+    }
+
     private System.Collections.IEnumerator SlideOpen()
     {
+        yield return new WaitForSeconds(0.45f);   // 철컥 하고 잠금이 풀린 다음에 열리기 시작한다 (미끄러지는 소리와 맞춤)
+
         Vector3 leftStart = leftLeaf.localPosition;
         Vector3 rightStart = rightLeaf.localPosition;
 

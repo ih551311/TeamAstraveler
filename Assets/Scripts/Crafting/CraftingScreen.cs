@@ -213,7 +213,7 @@ public class CraftingScreen : MonoBehaviour
         CraftRecipeDatabase.Recipe r = database.recipes[selected];
         if (!CanCraft(r, inventory, out string reason))
         {
-            Sfx.Play("door_deny");
+            Sfx.Play("ui_deny");
             if (messageText != null) messageText.text = reason;
             return;
         }
