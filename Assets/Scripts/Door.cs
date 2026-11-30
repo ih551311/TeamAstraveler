@@ -113,6 +113,14 @@ public class Door : MonoBehaviour
                 return;
             }
 
+            // 열쇠를 가지고만 있으면 안 되고, 핫바에서 골라 손에 들고 있어야 한다
+            if (!IsHoldingKey())
+            {
+                Sfx.Play("door_deny");
+                BattleManager.Notice("열쇠를 손에 들어 주세요 (핫바에서 고르기)", 2.6f);
+                return;
+            }
+
             inventory.RemoveItem(room.keyItemId, 1);
             FragmentCollection.Add(room);
             Open(true);
@@ -143,6 +151,16 @@ public class Door : MonoBehaviour
         Open(true);
     }
 
+    private Hotbar hotbar;
+
+    /// <summary>이 방의 열쇠를 지금 손에 들고 있는가 (핫바에서 고른 칸이 그 열쇠)</summary>
+    private bool IsHoldingKey()
+    {
+        if (room == null || string.IsNullOrEmpty(room.keyItemId)) return true;
+        if (hotbar == null) hotbar = FindFirstObjectByType<Hotbar>();
+        return hotbar != null && hotbar.GetSlotItemId(hotbar.SelectedIndex) == room.keyItemId;
+    }
+
     // 문 가까이 가면 화면에 필요한 재료를 보여 준다 (글자는 Canvas에 만들어 둔 것을 연결해서 쓴다)
     private static Door promptOwner;
 
@@ -154,9 +172,11 @@ public class Door : MonoBehaviour
         {
             promptOwner = this;
             InventoryManager inventory = InventoryManager.Instance;
-            promptText.text = string.IsNullOrEmpty(room != null ? room.keyItemId : null)
-                ? "F  문 열기\n필요한 재료  " + DescribeNeeds(inventory)
-                : "F  문 열기\n필요한 열쇠  " + DescribeNeeds(inventory);
+            bool hasKeyRule = !string.IsNullOrEmpty(room != null ? room.keyItemId : null);
+            if (!hasKeyRule) promptText.text = "F  문 열기\n필요한 재료  " + DescribeNeeds(inventory);
+            else if (inventory != null && inventory.Has(room.keyItemId, 1))
+                promptText.text = IsHoldingKey() ? "F  열쇠로 문 열기" : "열쇠를 손에 들어 주세요\n(핫바에서 " + DescribeNeeds(inventory).Replace(" 1/1", "") + " 칸 고르기)";
+            else promptText.text = "F  문 열기\n필요한 열쇠  " + DescribeNeeds(inventory);
             promptText.gameObject.SetActive(true);
         }
         else if (promptOwner == this)

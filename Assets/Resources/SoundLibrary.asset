@@ -133,11 +133,6 @@ MonoBehaviour:
     volume: 0.7
     pitch: 1
     randomPitch: 1
-  - id: gate_move
-    clip: {fileID: 8300000, guid: e85bee9ad4a5c9e4ba658b96edd8803e, type: 3}
-    volume: 0.85
-    pitch: 1
-    randomPitch: 0
   - id: ui_open
     clip: {fileID: 8300000, guid: 04a70c38e2abf354ea6126fc7ce821bb, type: 3}
     volume: 0.5

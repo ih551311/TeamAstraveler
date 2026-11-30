@@ -133,6 +133,7 @@ public class BattlePlayer : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        if (heldKey != null) Destroy(heldKey.gameObject);
     }
 
     // 핫바에서 고른 칸의 아이템이 무기면 그 무기를 든다. 무기가 아니거나 빈 칸이면 맨손(공격 못 함).
@@ -229,6 +230,7 @@ public class BattlePlayer : MonoBehaviour
     // 무기를 손에 붙여 둔다. 손은 애니메이션이 움직이므로 매 프레임 끝에 따라간다.
     private void LateUpdate()
     {
+        UpdateHeldKey();
         if (weaponMount == null || handBone == null) return;
 
         float swingAngle = 0f;
@@ -254,6 +256,76 @@ public class BattlePlayer : MonoBehaviour
         }
 
         weaponMount.position = handBone.position + swing * (facing * holdOffset);
+    }
+
+    // ===================== 손에 든 열쇠 =====================
+
+    private Transform heldKey;
+
+    // 핫바에서 열쇠 칸을 고르면 손에(1인칭은 화면 오른쪽 아래에) 금색 열쇠를 보여 준다. 기지 안에서도 보인다.
+    private void UpdateHeldKey()
+    {
+        string id = hotbar != null ? hotbar.GetSlotItemId(hotbar.SelectedIndex) : null;
+        bool holding = !IsDead && !string.IsNullOrEmpty(id) && id.StartsWith("KEY_");
+
+        if (!holding)
+        {
+            if (heldKey != null && heldKey.gameObject.activeSelf) heldKey.gameObject.SetActive(false);
+            return;
+        }
+
+        if (heldKey == null) heldKey = BuildKeyModel();
+        if (!heldKey.gameObject.activeSelf) heldKey.gameObject.SetActive(true);
+
+        Quaternion facing = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, Vector3.up), Vector3.up);
+        bool fp = FirstPersonView.IsFirstPerson && Camera.main != null;
+        if (fp)
+        {
+            heldKey.position = Camera.main.transform.position + facing * new Vector3(0.9f, -0.75f, 2.1f);
+            heldKey.rotation = facing * Quaternion.Euler(-25f, 25f, 0f);
+            heldKey.localScale = Vector3.one * 0.9f;
+        }
+        else if (handBone != null)
+        {
+            heldKey.position = handBone.position + facing * new Vector3(0.15f, 0.4f, 1.0f);
+            heldKey.rotation = facing * Quaternion.Euler(-35f, 0f, 0f);
+            heldKey.localScale = Vector3.one * 1.1f;
+        }
+    }
+
+    // 금색 고리 + 몸통 + 이빨 두 개를 네모 블록으로 만든 열쇠 (끝이 앞쪽)
+    private static Transform BuildKeyModel()
+    {
+        GameObject root = new GameObject("HeldKey");
+        Material mat = Resources.Load<Material>("Battle/Spark");
+        Color gold = new Color(1f, 0.82f, 0.25f);
+        void Block(Vector3 pos, Vector3 size)
+        {
+            GameObject c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(c.GetComponent<Collider>());
+            c.transform.SetParent(root.transform, false);
+            c.transform.localPosition = pos; c.transform.localScale = size;
+            MeshRenderer r = c.GetComponent<MeshRenderer>();
+            if (mat != null)
+            {
+                r.sharedMaterial = mat;
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", gold);
+                block.SetColor("_EmissionColor", gold * 0.6f);
+                r.SetPropertyBlock(block);
+            }
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        // 고리(네모 테두리)
+        Block(new Vector3(0f, 0f, -0.55f), new Vector3(0.55f, 0.12f, 0.12f));
+        Block(new Vector3(0f, 0f, -0.95f), new Vector3(0.55f, 0.12f, 0.12f));
+        Block(new Vector3(-0.22f, 0f, -0.75f), new Vector3(0.12f, 0.12f, 0.45f));
+        Block(new Vector3(0.22f, 0f, -0.75f), new Vector3(0.12f, 0.12f, 0.45f));
+        // 몸통과 이빨
+        Block(new Vector3(0f, 0f, 0.15f), new Vector3(0.14f, 0.14f, 1.4f));
+        Block(new Vector3(0f, -0.14f, 0.6f), new Vector3(0.14f, 0.2f, 0.14f));
+        Block(new Vector3(0f, -0.12f, 0.35f), new Vector3(0.14f, 0.16f, 0.14f));
+        return root.transform;
     }
 
     // ===================== 무기 =====================

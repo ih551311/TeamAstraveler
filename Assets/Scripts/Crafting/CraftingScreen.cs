@@ -30,6 +30,8 @@ public class CraftingScreen : MonoBehaviour
 
     private const string Good = "<color=#8CFFA8>";
     private const string Bad = "<color=#FF8C8C>";
+    private const string Gold = "<color=#FFD84A>";
+    private const string Gray = "<color=#8A9AA5>";
 
     private CraftRecipeDatabase database;
     private ThirdPersonCamera orbitCamera;
@@ -127,7 +129,12 @@ public class CraftingScreen : MonoBehaviour
 
             CraftRecipeDatabase.Recipe r = database.recipes[i];
             bool can = CanCraft(r, inventory, out string why);
-            recipeLabels[i].text = (can ? Good + "● </color>" : "") + ItemName(r.resultItemId);
+            // 이미 만든(가지고 있는) 열쇠는 노란 [보유], 이미 쓴(방을 연) 열쇠는 회색 [사용 완료]로 표시한다
+            string tag = "";
+            int state = KeyState(r, inventory);
+            if (state == 1) tag = "  " + Gold + "[보유]</color>";
+            else if (state == 2) tag = "  " + Gray + "[사용 완료]</color>";
+            recipeLabels[i].text = (can ? Good + "● </color>" : "") + ItemName(r.resultItemId) + tag;
             recipeIcons[i].sprite = HotbarUI.GetIcon(r.resultItemId);
             recipeIcons[i].enabled = recipeIcons[i].sprite != null;
 
@@ -142,7 +149,9 @@ public class CraftingScreen : MonoBehaviour
 
         detailIcon.sprite = HotbarUI.GetIcon(sel.resultItemId);
         detailIcon.enabled = detailIcon.sprite != null;
-        detailName.text = ItemName(sel.resultItemId) + (sel.resultAmount > 1 ? "  x" + sel.resultAmount : "");
+        int selState = KeyState(sel, inventory);
+        detailName.text = ItemName(sel.resultItemId) + (sel.resultAmount > 1 ? "  x" + sel.resultAmount : "")
+            + (selState == 1 ? "  " + Gold + "[보유 중]</color>" : selState == 2 ? "  " + Gray + "[사용 완료]</color>" : "");
         detailDesc.text = data != null ? data.description : "";
 
         var sb = new StringBuilder("필요한 재료\n");
@@ -157,6 +166,18 @@ public class CraftingScreen : MonoBehaviour
         bool ok = CanCraft(sel, inventory, out string reason);
         craftButton.interactable = ok;
         if (!ok && messageText != null && string.IsNullOrEmpty(messageText.text)) messageText.text = reason;
+    }
+
+    // 열쇠 상태: 0 = 열쇠가 아니거나 아직 안 만듦, 1 = 만들어서 가지고 있음, 2 = 이미 문을 열어서 필요 없음
+    private int KeyState(CraftRecipeDatabase.Recipe r, InventoryManager inventory)
+    {
+        if (!r.resultItemId.StartsWith("KEY_")) return 0;
+        foreach (Door door in FindObjectsByType<Door>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (door.Room == null || door.Room.keyItemId != r.resultItemId) continue;
+            if (door.IsOpen || FragmentCollection.Has(door.Room)) return 2;
+        }
+        return inventory != null && inventory.GetCount(r.resultItemId) > 0 ? 1 : 0;
     }
 
     private string ItemName(string id)
@@ -177,7 +198,7 @@ public class CraftingScreen : MonoBehaviour
         {
             if (door.Room == null || door.Room.keyItemId != r.resultItemId) continue;
             if (door.IsOpen || FragmentCollection.Has(door.Room)) { reason = "이미 연 방이에요"; return false; }
-            if (inventory.GetCount(r.resultItemId) > 0) { reason = "이미 열쇠를 가지고 있어요"; return false; }
+            if (inventory.GetCount(r.resultItemId) > 0) { reason = "이미 만든 열쇠예요. 핫바에서 골라 손에 들고 문을 여세요"; return false; }
         }
 
         foreach (CraftRecipeDatabase.Ingredient ing in r.ingredients)

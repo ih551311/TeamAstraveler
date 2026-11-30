@@ -171,7 +171,8 @@ public class Hotbar : MonoBehaviour
 
             // 재료와 열쇠는 인벤토리 칸에, 산소통·회복 키트 같은 쓰는 아이템은 핫바에 먼저 넣는다
             var data = inventory.Database != null ? inventory.Database.Get(stack.itemId) : null;
-            bool toStorage = data != null && (data.type == ItemType.Material || data.type == ItemType.Quest);
+            // (열쇠는 손에 들고 문을 열어야 해서 핫바에 들어간다)
+            bool toStorage = data != null && data.type == ItemType.Material;
             int empty = toStorage ? FindEmptySlotFrom(slotCount) : FindEmptySlotFrom(0);
             if (empty < 0) empty = FindEmptySlotFrom(0);
             if (empty < 0) break;                                // 빈 칸이 없으면 더 넣지 않는다

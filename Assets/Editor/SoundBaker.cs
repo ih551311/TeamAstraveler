@@ -47,7 +47,6 @@ public static class SoundBaker
             ("land", Land(), 0.55f, true),
             ("spider_bite", SpiderBite(), 0.8f, true),  // 거미가 깨무는 소리
             ("spider_alert", SpiderAlert(), 0.7f, true),// 거미가 나를 알아챘을 때
-            ("gate_move", GateMove(), 0.85f, false),    // 기지 정문이 미끄러지는 소리
             ("ui_open", UiOpen(), 0.5f, false),         // 화면(인벤토리, 제작대, 모니터)을 열 때
             ("ui_close", UiClose(), 0.45f, false),
             ("o2_alarm", O2Alarm(), 0.55f, false),      // 산소 부족 경고음
@@ -268,17 +267,6 @@ public static class SoundBaker
         NoiseBurst(b, 0f, 0.5f, 0.55f, 0.95f, 0.7f, 1.2f);
         Sweep(b, 0f, 0.45f, 200f, 320f, 0.12f, 2, 1.5f);
         for (int i = 0; i < 5; i++) NoiseBurst(b, 0.05f + i * 0.08f, 0.02f, 0.95f, 0.8f, 0.5f, 3f);
-        return b;
-    }
-
-    // 정문: 공기 빠지는 소리 + 낮게 웅 하는 모터
-    private static float[] GateMove()
-    {
-        float[] b = Buf(1.0f);
-        NoiseBurst(b, 0f, 0.35f, 0.9f, 0.5f, 0.6f, 1.5f);          // 칙
-        Sweep(b, 0.05f, 0.9f, 75f, 95f, 0.35f, 2, 0.9f);            // 모터
-        Sweep(b, 0.05f, 0.9f, 150f, 190f, 0.08f, 3, 0.9f);
-        Sweep(b, 0.82f, 0.15f, 120f, 60f, 0.45f, 0, 2.5f);          // 멈출 때 쿵
         return b;
     }
 

@@ -55,8 +55,9 @@ public class BaseGate : MonoBehaviour
             diff.y = 0f;
             float d = diff.magnitude;
 
-            if (!wantOpen && d <= openDistance) { wantOpen = true; Sfx.Play3D("gate_move", transform.position, 90f); }
-            else if (wantOpen && d >= closeDistance) { wantOpen = false; Sfx.Play3D("gate_move", transform.position, 90f); }
+            // 정문이 열리고 닫힐 때는 소리를 내지 않는다 (소리가 어색하다는 의견)
+            if (!wantOpen && d <= openDistance) wantOpen = true;
+            else if (wantOpen && d >= closeDistance) wantOpen = false;
         }
 
         float target = wantOpen ? 1f : 0f;
