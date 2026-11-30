@@ -58,6 +58,11 @@ MonoBehaviour:
     volume: 0.85
     pitch: 1
     randomPitch: 0
+  - id: hit_thud
+    clip: {fileID: 8300000, guid: 5e7348a8aa0f22745828643337e9d80f, type: 3}
+    volume: 0.9
+    pitch: 1
+    randomPitch: 1
   - id: ui_deny
     clip: {fileID: 8300000, guid: 0ff91119c65106e4fbe2221095fe8215, type: 3}
     volume: 0.7

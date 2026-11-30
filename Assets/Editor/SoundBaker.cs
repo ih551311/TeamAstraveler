@@ -23,37 +23,40 @@ public static class SoundBaker
 
         var clips = new List<(string id, float[] data, float volume, bool randomPitch)>
         {
-            ("slash", Slash(), 0.7f, true),
-            ("shoot", Shoot(), 0.6f, true),
-            ("hit", Hit(), 0.8f, true),
-            ("enemy_die", EnemyDie(), 0.8f, false),
-            ("player_hurt", Hurt(), 0.8f, false),
-            ("pickup", Pickup(), 0.7f, false),
-            // 문 소리는 에셋 'Door, Cabinet and Locker Sound Pack (Free)'를 다듬어서(앞뒤 무음 자르기, 크기 맞추기) 쓴다
+            // 효과음은 에셋 두 가지를 다듬어서(앞뒤 무음 자르기, 길이 줄이기, 크기 맞추기) 쓴다.
+            //  - RPG Essentials Sound Effects - FREE! (Leohpaz) : 전투, 움직임, 화면 소리
+            //  - Door, Cabinet and Locker Sound Pack (Free) (Syntoca) : 문 소리
+            // 배경음과 산소 경고음만 직접 합성한 소리다.
+            ("slash", FromPack("22_Slash_04", 0.45f, 0.9f, 0.12f), 0.6f, true),
+            ("shoot", FromPack("18_Thunder_02", 0.4f, 0.9f, 0.15f), 0.5f, true),
+            ("hit", FromPack("15_Impact_flesh_02", 0.4f, 0.9f, 0.1f), 0.75f, true),
+            ("enemy_die", FromPack("69_Enemy_death_01", 1.2f, 0.9f, 0.4f), 0.7f, false),
+            ("player_hurt", FromPack("61_Hit_03", 0.5f, 0.9f, 0.1f), 0.75f, false),
+            ("pickup", FromPack("079_Buy_sell_01", 0.6f, 0.9f, 0.2f), 0.55f, false),
             ("door_open", FromPack("Window Sliding Open Furniture Moving 3", 1.4f, 0.9f, 0.3f), 0.9f, false),  // 방 문이 옆으로 열림
             ("door_deny", FromPack("Locked Door 2", 1.1f, 0.9f, 0.25f), 0.8f, false),                          // 잠겨서 덜컹
             ("unlock", FromPack("Unlock 3", 0.9f, 0.9f, 0.15f), 0.85f, false),                                  // 열쇠로 잠금이 풀림
-            ("ui_deny", DoorDeny(), 0.7f, false),                                                               // 제작할 수 없을 때(합성음)
-            ("ui_click", Click(), 0.6f, false),
-            ("success", Success(), 0.9f, false),
-            ("fail", Fail(), 0.8f, false),
-            ("weapon_switch", Switch(), 0.6f, false),
+            ("ui_deny", FromPack("033_Denied_03", 0.45f, 0.9f, 0.1f), 0.55f, false),
+            ("ui_click", FromPack("001_Hover_01", 0.2f, 0.9f, 0.06f), 0.45f, false),
+            ("success", FromPack("30_Revive_03", 2.6f, 0.9f, 0.8f), 0.7f, false),
+            ("fail", FromPack("029_Decline_09", 0.6f, 0.9f, 0.2f), 0.6f, false),
+            ("weapon_switch", FromPack("070_Equip_10", 0.35f, 0.9f, 0.1f), 0.5f, false),
             ("bgm_title", Music(0), 0.5f, false),
             ("bgm_hub", Music(1), 0.45f, false),
             ("bgm_battle", Music(2), 0.45f, false),
-            ("spit", Spit(), 0.7f, true),   // 거미가 침을 뱉는 소리 (맨 끝에 둬야 앞의 소리가 바뀌지 않는다)
-            ("use_item", UseItem(), 0.7f, false),    // 산소통/회복 키트를 쓰는 소리
-            ("craft_done", CraftDone(), 0.8f, false), // 제작이 끝나는 소리
-            ("step_metal", StepMetal(), 0.32f, true),   // 기지 안 발소리
-            ("step_dust", StepDust(), 0.4f, true),      // 달 표면 발소리
-            ("jump", Jump(), 0.45f, true),
-            ("land", Land(), 0.55f, true),
-            ("spider_bite", SpiderBite(), 0.8f, true),  // 거미가 깨무는 소리
-            ("spider_alert", SpiderAlert(), 0.7f, true),// 거미가 나를 알아챘을 때
-            ("ui_open", UiOpen(), 0.5f, false),         // 화면(인벤토리, 제작대, 모니터)을 열 때
-            ("ui_close", UiClose(), 0.45f, false),
-            ("o2_alarm", O2Alarm(), 0.55f, false),      // 산소 부족 경고음
-            ("player_die", PlayerDie(), 0.9f, false),
+            ("spit", FromPack("46_Poison_01", 0.7f, 0.9f, 0.25f), 0.6f, true),          // 거미가 침을 뱉는 소리
+            ("use_item", FromPack("051_use_item_01", 0.8f, 0.9f, 0.2f), 0.6f, false),   // 산소통/회복 키트를 쓰는 소리
+            ("craft_done", FromPack("16_Atk_buff_04", 1.2f, 0.9f, 0.5f), 0.55f, false), // 제작이 끝나는 소리
+            ("step_metal", FromPack("12_Step_wood_03", 0.3f, 0.9f, 0.08f), 0.3f, true), // 기지 안 발소리
+            ("step_dust", FromPack("08_Step_rock_02", 0.3f, 0.9f, 0.08f), 0.3f, true),  // 달 표면 발소리
+            ("jump", FromPack("30_Jump_03", 0.5f, 0.9f, 0.15f), 0.4f, true),
+            ("land", FromPack("45_Landing_01", 0.4f, 0.9f, 0.1f), 0.45f, true),
+            ("spider_bite", FromPack("08_Bite_04", 0.45f, 0.9f, 0.1f), 0.7f, true),     // 거미가 깨무는 소리
+            ("spider_alert", FromPack("55_Encounter_02", 0.9f, 0.9f, 0.4f), 0.5f, true),// 거미가 나를 알아챘을 때
+            ("ui_open", FromPack("092_Pause_04", 0.3f, 0.9f, 0.1f), 0.5f, false),       // 화면(인벤토리, 제작대, 모니터)을 열 때
+            ("ui_close", FromPack("098_Unpause_04", 0.3f, 0.9f, 0.1f), 0.45f, false),
+            ("o2_alarm", O2Alarm(), 0.45f, false),                                      // 산소 부족 경고음(합성)
+            ("player_die", FromPack("21_Debuff_01", 1.4f, 0.9f, 0.6f), 0.8f, false),
         };
 
         var library = AssetDatabase.LoadAssetAtPath<SoundLibrary>("Assets/Resources/SoundLibrary.asset");
@@ -457,7 +460,7 @@ public static class SoundBaker
     // 가장 큰 곳이 peak가 되게 키우고, 끝은 fadeOut초 동안 서서히 줄인다.
     private static float[] FromPack(string name, float maxSeconds, float peak, float fadeOut)
     {
-        string[] guids = AssetDatabase.FindAssets(name + " t:AudioClip", new[] { "Assets/Door, Cabinet and Locker Sound Pack (Free)" });
+        string[] guids = AssetDatabase.FindAssets(name + " t:AudioClip", new[] { "Assets/Door, Cabinet and Locker Sound Pack (Free)", "Assets/Leohpaz" });
         AudioClip clip = null;
         foreach (string g in guids)
         {

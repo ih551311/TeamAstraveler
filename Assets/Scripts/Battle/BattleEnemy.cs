@@ -83,16 +83,18 @@ public class BattleEnemy : MonoBehaviour
         if (hp <= 0) return;
 
         hp -= amount;
-        hitFlashTimer = 0.12f;
+        hitFlashTimer = 0.16f;
         if (animator != null && hp > 0) animator.SetTrigger("Hit");
 
+        // 세게 뒤로 밀려난다 (죽을 때는 더 멀리)
         Vector3 away = transform.position - hitFrom;
         away.y = 0f;
         if (away.sqrMagnitude < 0.001f) away = -transform.forward;
-        knockVelocity = away.normalized * 14f;
-        knockTimer = 0.15f;
+        knockVelocity = away.normalized * (hp <= 0 ? 26f : 20f);
+        knockTimer = hp <= 0 ? 0.22f : 0.18f;
 
         Sfx.Play3D(hp <= 0 ? "enemy_die" : "hit", transform.position);
+        HitFeel.Hit(hp <= 0);
 
         if (hp <= 0) Die();
     }
@@ -134,8 +136,10 @@ public class BattleEnemy : MonoBehaviour
         // 맞은 순간 잠깐 커졌다가 돌아온다
         if (hitFlashTimer > 0f)
         {
+            // 찌그러졌다가 돌아온다 (옆으로 넓고 낮게 눌렸다가 튕겨 나오는 느낌)
             hitFlashTimer -= Time.deltaTime;
-            visual.localScale = visualBaseScale * 1.15f;
+            float k = Mathf.Clamp01(hitFlashTimer / 0.16f);
+            visual.localScale = new Vector3(visualBaseScale.x * (1f + 0.3f * k), visualBaseScale.y * (1f - 0.18f * k), visualBaseScale.z * (1f + 0.3f * k));
         }
         else
         {
