@@ -30,6 +30,10 @@ public class ThirdPersonCamera : MonoBehaviour
     public float Yaw => yaw;
     public float Pitch { get { return pitch; } set { pitch = value; } }
 
+    private int enabledFrame = -100;
+    // After re-enable (e.g. closing inventory) ignore mouse delta for a few frames so the camera does not jump
+    private void OnEnable() { enabledFrame = Time.frameCount; }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -50,7 +54,7 @@ public class ThirdPersonCamera : MonoBehaviour
         }
 
         // [변경] 핫바 드래그를 위해 커서가 풀려 있는 동안은 카메라를 돌리지 않는다
-        if (!HotbarUI.IsCursorFree && !CursorLocker.JustChanged)
+        if (!HotbarUI.IsCursorFree && !CursorLocker.JustChanged && Time.frameCount - enabledFrame > 4 && !InventoryScreen.IsOpen)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
