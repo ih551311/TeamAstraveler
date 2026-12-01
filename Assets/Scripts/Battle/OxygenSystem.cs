@@ -22,6 +22,14 @@ public class OxygenSystem : MonoBehaviour
     [SerializeField] private float suffocateDamagePerSecond = 4f;
     [SerializeField] private float lowThreshold = 25f;
 
+    [Header("멀리 나갈수록 더 빨리 닳는다 (정문에서의 거리 기준)")]
+    [Tooltip("이 거리 안에서는 기본 속도(1배)")]
+    [SerializeField] private float nearDistance = 40f;
+    [Tooltip("이 거리 이상이면 가장 빨리 닳는다")]
+    [SerializeField] private float farDistance = 250f;
+    [Tooltip("가장 먼 곳에서 기본 속도의 몇 배로 닳는가")]
+    [SerializeField] private float farMultiplier = 2.5f;
+
     [Header("기지에서 쓰러졌을 때(전투 씬이 아닐 때)")]
     [Tooltip("체력이 0이 되면 이 시간 뒤에 씬을 다시 불러와 처음부터 시작한다")]
     [SerializeField] private float respawnDelay = 3f;
@@ -38,6 +46,7 @@ public class OxygenSystem : MonoBehaviour
     /// <summary>지금 이 순간 산소가 차는 기지 안(홀과 방)에 있는가 (Update 순서와 상관없이 바로 계산한다)</summary>
     public bool IsInsideNow => safeZone != null && safeZone.Contains(transform.position);
 
+    private BaseGate gate;
     private bool lowShown;
     private bool emptyShown;
     private bool respawning;
@@ -61,7 +70,7 @@ public class OxygenSystem : MonoBehaviour
             return;
         }
 
-        status.ModifyOxygen(-drainPerSecond * Time.deltaTime);
+        status.ModifyOxygen(-drainPerSecond * DistanceMultiplier() * Time.deltaTime);
         float oxygen = status.CurrentOxygen;
 
         // 산소통을 써서 다시 넉넉해지면, 다음에 또 부족해질 때 경고가 다시 뜨게 한다
@@ -100,6 +109,18 @@ public class OxygenSystem : MonoBehaviour
                 Invoke(nameof(Respawn), respawnDelay);
             }
         }
+    }
+
+    /// <summary>정문에서 멀어질수록 산소가 더 빨리 닳는다 (가까우면 1배, 멀면 최대 farMultiplier배)</summary>
+    public float DistanceMultiplier()
+    {
+        if (gate == null) gate = FindAnyObjectByType<BaseGate>();
+        if (gate == null) return 1f;
+
+        Vector3 diff = transform.position - gate.transform.position;
+        diff.y = 0f;
+        float k = Mathf.InverseLerp(nearDistance, farDistance, diff.magnitude);
+        return Mathf.Lerp(1f, farMultiplier, k);
     }
 
     private void Respawn()
