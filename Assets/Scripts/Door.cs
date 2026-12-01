@@ -117,7 +117,6 @@ public class Door : MonoBehaviour
             if (!IsHoldingKey())
             {
                 Sfx.Play("door_deny");
-                BattleManager.Notice("열쇠를 손에 들어 주세요 (핫바에서 고르기)", 2.6f);
                 return;
             }
 
@@ -176,7 +175,7 @@ public class Door : MonoBehaviour
             bool hasKeyRule = !string.IsNullOrEmpty(room != null ? room.keyItemId : null);
             if (!hasKeyRule) promptText.text = "F  문 열기\n필요한 재료  " + DescribeNeeds(inventory);
             else if (inventory != null && inventory.Has(room.keyItemId, 1))
-                promptText.text = IsHoldingKey() ? "F  열쇠로 문 열기" : "열쇠를 손에 들어 주세요\n(핫바에서 " + DescribeNeeds(inventory).Replace(" 1/1", "") + " 칸 고르기)";
+                promptText.text = IsHoldingKey() ? "F  열쇠로 문 열기" : "F  문 열기\n필요한 열쇠  " + DescribeNeeds(inventory);
             else promptText.text = "F  문 열기\n필요한 열쇠  " + DescribeNeeds(inventory);
             promptText.gameObject.SetActive(true);
         }
