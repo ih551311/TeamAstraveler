@@ -31,6 +31,7 @@ public class BaseGate : MonoBehaviour
     private float progress;            // 0 닫힘 ~ 1 열림
     private MaterialPropertyBlock block;
     private bool lastWasOpenColor = true;
+    private int lastSide;              // 플레이어가 문의 어느 쪽에 있는지 (1 또는 -1, 0은 아직 모름)
 
     private void Awake()
     {
@@ -58,6 +59,15 @@ public class BaseGate : MonoBehaviour
             // 정문이 열리고 닫힐 때는 소리를 내지 않는다 (소리가 어색하다는 의견)
             if (!wantOpen && d <= openDistance) wantOpen = true;
             else if (wantOpen && d >= closeDistance) wantOpen = false;
+
+            // 문이 열린 상태로 문틈을 가로지르면(안 -> 밖, 밖 -> 안) 잠깐 어두워지는 연출을 한다
+            Vector3 local = transform.InverseTransformPoint(player.position);
+            int side = local.z >= 0f ? 1 : -1;
+            if (lastSide != 0 && side != lastSide && progress > 0.5f && Mathf.Abs(local.x) < openOffset && !LoadingScreen.IsLoading)
+            {
+                GateFade.Play("기압 조절 중...");
+            }
+            lastSide = side;
         }
 
         float target = wantOpen ? 1f : 0f;
