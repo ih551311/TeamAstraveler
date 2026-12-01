@@ -65,7 +65,7 @@ public class BaseGate : MonoBehaviour
             int side = local.z >= 0f ? 1 : -1;
             if (lastSide != 0 && side != lastSide && progress > 0.5f && Mathf.Abs(local.x) < openOffset && !LoadingScreen.IsLoading)
             {
-                GateFade.Play("기압 조절 중...");
+                GateFade.Play("이동 중...");
             }
             lastSide = side;
         }
