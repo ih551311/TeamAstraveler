@@ -137,7 +137,9 @@ public class GravityPlayerController : MonoBehaviour
         Vector3 velocity = rb.linearVelocity;
 
         // 수평 이동 (위/아래 속도는 중력과 점프가 담당한다)
-        float currentSpeed = isRunning ? runSpeed : walkSpeed;
+        // 공격하는 동안은 달리지 못하고 평소 걸음보다 느리게 움직인다
+        bool attacking = BattlePlayer.Instance != null && BattlePlayer.Instance.IsAttacking;
+        float currentSpeed = attacking ? walkSpeed * 0.6f : (isRunning ? runSpeed : walkSpeed);
         Vector3 horizontal = moveDirection * currentSpeed;
         velocity.x = horizontal.x;
         velocity.z = horizontal.z;
@@ -184,7 +186,7 @@ public class GravityPlayerController : MonoBehaviour
         // 회전은 수평 방향만 사용
         Vector3 flatDirection = new Vector3(moveDirection.x, 0f, moveDirection.z);
 
-        if (FaceCameraYaw && cameraTransform != null)
+        if ((FaceCameraYaw || attacking) && cameraTransform != null)
         {
             // 1인칭: 몸이 항상 카메라가 보는 쪽을 향한다 (뒤로 걸어도, 옆으로 걸어도 몸은 앞을 본다)
             rb.MoveRotation(Quaternion.Euler(0f, cameraTransform.eulerAngles.y, 0f));
@@ -344,7 +346,8 @@ public class GravityPlayerController : MonoBehaviour
 
         if (moveDirection.sqrMagnitude > 0.001f)
         {
-            animationSpeed = isRunning ? 1f : 0.5f;
+            bool attackingNow = BattlePlayer.Instance != null && BattlePlayer.Instance.IsAttacking;
+            animationSpeed = (isRunning && !attackingNow) ? 1f : 0.5f;
         }
 
         animator.SetFloat(SpeedHash, animationSpeed, 0.1f, Time.deltaTime);

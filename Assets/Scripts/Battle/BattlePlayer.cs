@@ -86,6 +86,9 @@ public class BattlePlayer : MonoBehaviour
 
     private int currentIndex;
     private float lastAttackTime = -999f;
+
+    /// <summary>방금 공격했는가 (이 동안은 달리지 못하고 천천히 걸으며, 몸이 카메라 정면을 본다)</summary>
+    public bool IsAttacking => Time.time < lastAttackTime + 0.45f;
     private float lastHitTime = -999f;
     private float swingProgress = -1f;   // -1이면 휘두르지 않는 중, 0~1이면 휘두르는 중
     private float swingDirection = 1f;
@@ -193,7 +196,14 @@ public class BattlePlayer : MonoBehaviour
         lastAttackTime = Time.time;
 
         if (weapon.ranged) Fire(weapon);
-        else StartCoroutine(SwingRoutine(weapon));
+        else
+        {
+            // 칼은 캐릭터가 걷던 방향이 아니라 카메라가 보는 정면으로 휘두른다
+            Camera cam = Camera.main;
+            Vector3 flat = cam != null ? Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up) : Vector3.zero;
+            if (flat.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+            StartCoroutine(SwingRoutine(weapon));
+        }
     }
 
     // 카메라 가운데(조준점)가 가리키는 곳으로 탄을 쏜다
