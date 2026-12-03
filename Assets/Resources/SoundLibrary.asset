@@ -15,32 +15,32 @@ MonoBehaviour:
   sounds:
   - id: slash
     clip: {fileID: 8300000, guid: 1b54fca5471646a4fad5f8f95f9d745c, type: 3}
-    volume: 0.7
+    volume: 0.6
     pitch: 1
     randomPitch: 1
   - id: shoot
     clip: {fileID: 8300000, guid: bf00eedba7821f64196b80513b4b2c8d, type: 3}
-    volume: 0.6
+    volume: 0.5
     pitch: 1
     randomPitch: 1
   - id: hit
     clip: {fileID: 8300000, guid: 9ca1724468431cd489549bf7a133b1e5, type: 3}
-    volume: 0.8
+    volume: 0.75
     pitch: 1
     randomPitch: 1
   - id: enemy_die
     clip: {fileID: 8300000, guid: 1e8375b3e68306640a8e06d54077ab4e, type: 3}
-    volume: 0.8
+    volume: 0.7
     pitch: 1
     randomPitch: 0
   - id: player_hurt
     clip: {fileID: 8300000, guid: 0433fe1a5f062584eb3d0d63253d7559, type: 3}
-    volume: 0.8
+    volume: 0.75
     pitch: 1
     randomPitch: 0
   - id: pickup
     clip: {fileID: 8300000, guid: 7ff1e3e7283aeec41afd12b3c26f65b3, type: 3}
-    volume: 0.7
+    volume: 0.55
     pitch: 1
     randomPitch: 0
   - id: door_open
@@ -58,34 +58,29 @@ MonoBehaviour:
     volume: 0.85
     pitch: 1
     randomPitch: 0
-  - id: hit_thud
-    clip: {fileID: 8300000, guid: 5e7348a8aa0f22745828643337e9d80f, type: 3}
-    volume: 0.9
-    pitch: 1
-    randomPitch: 1
   - id: ui_deny
     clip: {fileID: 8300000, guid: 0ff91119c65106e4fbe2221095fe8215, type: 3}
-    volume: 0.7
+    volume: 0.55
     pitch: 1
     randomPitch: 0
   - id: ui_click
     clip: {fileID: 8300000, guid: 2a20d1fb7e74e8b4a8d3c2517c7de642, type: 3}
-    volume: 0.6
+    volume: 0.45
     pitch: 1
     randomPitch: 0
   - id: success
     clip: {fileID: 8300000, guid: ad190c85395b9b748966bb98e1d22730, type: 3}
-    volume: 0.9
+    volume: 0.7
     pitch: 1
     randomPitch: 0
   - id: fail
     clip: {fileID: 8300000, guid: 0a0856d57f6d5f5448160173922d3b6a, type: 3}
-    volume: 0.8
+    volume: 0.6
     pitch: 1
     randomPitch: 0
   - id: weapon_switch
     clip: {fileID: 8300000, guid: 961aa525a4feb4848a2577f9d4394b09, type: 3}
-    volume: 0.6
+    volume: 0.5
     pitch: 1
     randomPitch: 0
   - id: bgm_title
@@ -105,47 +100,47 @@ MonoBehaviour:
     randomPitch: 0
   - id: spit
     clip: {fileID: 8300000, guid: e20435e7f2517c541a070cca9a2981ad, type: 3}
-    volume: 0.7
+    volume: 0.6
     pitch: 1
     randomPitch: 1
   - id: use_item
     clip: {fileID: 8300000, guid: e89bf2b8a7e70f246a137eebd85c3ca9, type: 3}
-    volume: 0.7
+    volume: 0.6
     pitch: 1
     randomPitch: 0
   - id: craft_done
     clip: {fileID: 8300000, guid: a93bf83802737b542a557dc1eab948b7, type: 3}
-    volume: 0.8
+    volume: 0.55
     pitch: 1
     randomPitch: 0
   - id: step_metal
     clip: {fileID: 8300000, guid: bb1755c7be916c44a8c5b5cbc64b5179, type: 3}
-    volume: 0.32
+    volume: 0.3
     pitch: 1
     randomPitch: 1
   - id: step_dust
     clip: {fileID: 8300000, guid: 5d0a86576de78fb4d8f66975d721869f, type: 3}
-    volume: 0.4
+    volume: 0.3
     pitch: 1
     randomPitch: 1
   - id: jump
     clip: {fileID: 8300000, guid: ed645958cd162e34ca07045f68c70606, type: 3}
-    volume: 0.45
+    volume: 0.4
     pitch: 1
     randomPitch: 1
   - id: land
     clip: {fileID: 8300000, guid: 43ab21cd43cbc264dab2af871130515a, type: 3}
-    volume: 0.55
+    volume: 0.45
     pitch: 1
     randomPitch: 1
   - id: spider_bite
     clip: {fileID: 8300000, guid: 802f1fd63ea14b64c8202638d45802fb, type: 3}
-    volume: 0.8
+    volume: 0.7
     pitch: 1
     randomPitch: 1
   - id: spider_alert
     clip: {fileID: 8300000, guid: 2d741464b12aaea4d8bbca7041c0be5a, type: 3}
-    volume: 0.7
+    volume: 0.5
     pitch: 1
     randomPitch: 1
   - id: ui_open
@@ -160,11 +155,11 @@ MonoBehaviour:
     randomPitch: 0
   - id: o2_alarm
     clip: {fileID: 8300000, guid: eb120ef92249c154a8b4940e14fda40a, type: 3}
-    volume: 0.55
+    volume: 0.45
     pitch: 1
     randomPitch: 0
   - id: player_die
     clip: {fileID: 8300000, guid: 14f09d2d93a1f8c40bf5e5eeb150ea16, type: 3}
-    volume: 0.9
+    volume: 0.8
     pitch: 1
     randomPitch: 0

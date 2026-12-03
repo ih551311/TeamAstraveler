@@ -23,12 +23,18 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private float yaw;
     private float pitch = 15f;
+    private float currentLength;                                // camera distance after the wall check
+    private readonly RaycastHit[] hitBuffer = new RaycastHit[8];
 
     // First-person view (turned on by FirstPersonView in the battle scene)
     public bool firstPerson;
     public Transform eyeAnchor;
     public float Yaw => yaw;
     public float Pitch { get { return pitch; } set { pitch = value; } }
+
+    private int enabledFrame = -100;
+    // After re-enable (e.g. closing inventory) ignore mouse delta for a few frames so the camera does not jump
+    private void OnEnable() { enabledFrame = Time.frameCount; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -50,7 +56,7 @@ public class ThirdPersonCamera : MonoBehaviour
         }
 
         // [변경] 핫바 드래그를 위해 커서가 풀려 있는 동안은 카메라를 돌리지 않는다
-        if (!HotbarUI.IsCursorFree && !CursorLocker.JustChanged)
+        if (!HotbarUI.IsCursorFree && !CursorLocker.JustChanged && Time.frameCount - enabledFrame > 4 && !InventoryScreen.IsOpen)
         {
             Vector2 mouseDelta = mouse.delta.ReadValue();
 
@@ -96,7 +102,21 @@ public class ThirdPersonCamera : MonoBehaviour
         Vector3 cameraOffset = orbitRotation * new Vector3(0f, 0f, -distance);
 
         // Player 주변의 계산된 위치로 이동
-        transform.position = lookPoint + cameraOffset;
+        // Wall check: cast a sphere from the player toward the camera spot and pull the camera in before any static wall.
+        // Only colliders without a Rigidbody count, so the player, enemies and pickups never push the camera.
+        float wanted = cameraOffset.magnitude;
+        Vector3 toCamera = cameraOffset / wanted;
+        float allowed = wanted;
+        int hits = Physics.SphereCastNonAlloc(lookPoint, 0.35f, toCamera, hitBuffer, wanted, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits; i++)
+        {
+            if (hitBuffer[i].collider.attachedRigidbody == null && hitBuffer[i].distance < allowed) allowed = hitBuffer[i].distance;
+        }
+        allowed = Mathf.Max(allowed, 0.6f);
+        // Pull in at once, ease back out so the camera does not pop when leaving a wall
+        if (currentLength <= 0f || allowed < currentLength) currentLength = allowed;
+        else currentLength = Mathf.MoveTowards(currentLength, allowed, 15f * Time.deltaTime);
+        transform.position = lookPoint + toCamera * currentLength;
 
         // Player 중심을 바라본다
         transform.LookAt(lookPoint);

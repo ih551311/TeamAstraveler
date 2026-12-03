@@ -198,7 +198,7 @@ public class CraftingScreen : MonoBehaviour
         {
             if (door.Room == null || door.Room.keyItemId != r.resultItemId) continue;
             if (door.IsOpen || FragmentCollection.Has(door.Room)) { reason = "이미 연 방이에요"; return false; }
-            if (inventory.GetCount(r.resultItemId) > 0) { reason = "이미 만든 열쇠예요. 핫바에서 골라 손에 들고 문을 여세요"; return false; }
+            if (inventory.GetCount(r.resultItemId) > 0) { reason = "이미 만든 열쇠예요"; return false; }
         }
 
         foreach (CraftRecipeDatabase.Ingredient ing in r.ingredients)

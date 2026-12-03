@@ -71,7 +71,7 @@ public class CipherPuzzle : MonoBehaviour
     public void OnClickClear()
     {
         ClearSlots();
-        SetMessage("칸을 비웠어요");
+        SetMessage("");
         Refresh();
     }
 
