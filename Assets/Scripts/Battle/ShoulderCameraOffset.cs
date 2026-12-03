@@ -9,8 +9,15 @@ public class ShoulderCameraOffset : MonoBehaviour
 {
     [SerializeField] private float sideOffset = 2.2f;
 
+    private ThirdPersonCamera orbit;
+
     private void LateUpdate()
     {
+        // 카메라 스크립트가 꺼져 있으면(인벤토리, 제작대, 모니터가 열렸을 때) 위치가 저절로 돌아오지 않아서
+        // 매 프레임 옆으로 계속 밀려나므로 더하지 않는다
+        if (orbit == null) orbit = GetComponent<ThirdPersonCamera>();
+        if (orbit != null && !orbit.enabled) return;
+
         transform.position += transform.right * sideOffset;
     }
 }
