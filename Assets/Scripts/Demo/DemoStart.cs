@@ -17,7 +17,7 @@ public static class DemoStart
         ProgressSaver.NewGame();   // 저장을 지우고 처음 상태로 만든 뒤 GiveItems를 부른다
     }
 
-    /// <summary>모든 아이템을 10개씩 넣는다 (무기는 가방이 아니라 핫바에 늘 있어서 뺀다)</summary>
+    /// <summary>열쇠를 뺀 모든 아이템을 10개씩 넣는다 (무기는 가방이 아니라 핫바에 늘 있어서 뺀다)</summary>
     public static void GiveItems()
     {
         InventoryManager inventory = InventoryManager.Instance;
@@ -27,6 +27,7 @@ public static class DemoStart
         foreach (var item in inventory.Database.items)
         {
             if (item == null || string.IsNullOrEmpty(item.id) || Hotbar.IsWeaponId(item.id)) continue;
+            if (item.id.StartsWith("KEY_")) continue;   // 열쇠는 주지 않는다 (직접 만들어야 한다)
             inventory.AddItem(item.id, Amount);
             kinds++;
         }
