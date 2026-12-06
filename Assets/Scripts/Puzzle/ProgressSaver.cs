@@ -104,6 +104,9 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         MapFog.Clear();
         if (InventoryManager.Instance != null) InventoryManager.Instance.Clear();
         TutorialGuide.ResetDone();   // 새로 시작하면 안내창이 다시 뜬다
+#if DEMO_BUILD
+        DemoStart.GiveItems();       // 시연용 빌드: 새로 시작할 때마다 아이템을 10개씩 준다
+#endif
 
         Instance.dirty = false;
     }

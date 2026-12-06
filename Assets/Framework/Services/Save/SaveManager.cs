@@ -31,7 +31,12 @@ namespace GameFramework.Services
 
         public void Unregister(ISavable savable) => _savables.Remove(savable);
 
+#if DEMO_BUILD
+        // 시연용 빌드는 저장 파일을 따로 쓴다 (원래 저장을 건드리지 않게)
+        private string GetPath(int slot) => Path.Combine(Application.persistentDataPath, $"demo_save_{slot}.dat");
+#else
         private string GetPath(int slot) => Path.Combine(Application.persistentDataPath, $"save_{slot}.dat");
+#endif
 
         public bool HasSave(int slot = 0) => File.Exists(GetPath(slot));
 
