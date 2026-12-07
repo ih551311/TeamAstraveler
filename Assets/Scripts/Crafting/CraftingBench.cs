@@ -31,7 +31,7 @@ public class CraftingBench : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (!near || keyboard == null || !keyboard[interactKey].wasPressedThisFrame) return;
         if (CraftingScreen.LastCloseFrame == Time.frameCount) return;
-        if (MonitorMenu.IsOpen || InventoryScreen.IsOpen || PauseMenu.IsPaused || TutorialGuide.IsOpen || LoadingScreen.IsLoading) return;
+        if (MonitorMenu.IsOpen || InventoryScreen.IsOpen || CrateScreen.IsOpen || PauseMenu.IsPaused || TutorialGuide.IsOpen || LoadingScreen.IsLoading) return;
         if (BattlePlayer.Instance != null && BattlePlayer.Instance.IsDead) return;
 
         if (CraftingScreen.Instance != null) CraftingScreen.Instance.Open();

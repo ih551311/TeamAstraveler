@@ -64,6 +64,7 @@ public class InventoryScreen : MonoBehaviour
 
         if (!keyboard[toggleKey].wasPressedThisFrame) return;
         if (MonitorMenu.IsOpen || CraftingScreen.IsOpen || TutorialGuide.IsOpen || PauseMenu.IsPaused || LoadingScreen.IsLoading) return;
+        if (CrateScreen.IsOpen || CrateScreen.LastCloseFrame == Time.frameCount) return;   // 상자 화면을 Tab으로 닫을 때 인벤토리가 바로 열리지 않게
         if (BattlePlayer.Instance != null && BattlePlayer.Instance.IsDead) return;
 
         Open();

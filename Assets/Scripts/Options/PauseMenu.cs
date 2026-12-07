@@ -63,6 +63,7 @@ public class PauseMenu : MonoBehaviour
             if (MonitorMenu.IsOpen || MonitorMenu.LastCloseFrame == Time.frameCount) return;
             if (InventoryScreen.IsOpen || InventoryScreen.LastCloseFrame == Time.frameCount) return;
             if (CraftingScreen.IsOpen || CraftingScreen.LastCloseFrame == Time.frameCount) return;
+            if (CrateScreen.IsOpen || CrateScreen.LastCloseFrame == Time.frameCount) return;
             if (TutorialGuide.IsOpen || TutorialGuide.LastCloseFrame == Time.frameCount) return;
             Pause();
         }

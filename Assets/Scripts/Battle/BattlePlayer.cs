@@ -181,7 +181,7 @@ public class BattlePlayer : MonoBehaviour
         if (animator != null && hasAim)
             animator.SetBool("Aim", CurrentWeapon != null && CurrentWeapon.ranged && Time.time <= aimUntil);
 
-        if (InventoryScreen.IsOpen || CraftingScreen.IsOpen) return;   // 인벤토리나 제작 화면을 열어 둔 동안은 공격하지 않는다
+        if (InventoryScreen.IsOpen || CraftingScreen.IsOpen || CrateScreen.IsOpen) return;   // 인벤토리, 제작, 상자 화면을 열어 둔 동안은 공격하지 않는다
 
         Mouse mouse = Mouse.current;
         Weapon weapon = CurrentWeapon;

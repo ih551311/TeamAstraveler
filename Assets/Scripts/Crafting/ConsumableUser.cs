@@ -40,7 +40,7 @@ public class ConsumableUser : MonoBehaviour
         if (hotbar == null) hotbar = GetComponent<Hotbar>();
         if (hotbar == null) return;
         if (Time.time < nextUse) return;
-        if (MonitorMenu.IsOpen || InventoryScreen.IsOpen || CraftingScreen.IsOpen || PauseMenu.IsPaused || TutorialGuide.IsOpen || LoadingScreen.IsLoading) return;
+        if (MonitorMenu.IsOpen || InventoryScreen.IsOpen || CraftingScreen.IsOpen || CrateScreen.IsOpen || PauseMenu.IsPaused || TutorialGuide.IsOpen || LoadingScreen.IsLoading) return;
         if (BattlePlayer.Instance != null && BattlePlayer.Instance.IsDead) return;
 
         string id = hotbar.GetSlotItemId(hotbar.SelectedIndex);

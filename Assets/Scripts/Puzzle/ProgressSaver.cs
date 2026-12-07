@@ -23,6 +23,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         public int version = 1;
         public List<string> fragments = new List<string>();
         public string fog;   // 지도에서 가 본 곳 (MapFog)
+        public List<SupplyCrate.Save> crates = new List<SupplyCrate.Save>();   // 보급 상자에 남은 아이템
     }
 
     public string SaveKey => "progress";
@@ -45,6 +46,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
 
         FragmentCollection.OnChanged += MarkDirty;
         MapFog.Changed += MarkDirty;
+        SupplyCrate.Changed += MarkDirty;
         EventBus.Subscribe<InventoryChangedEvent>(OnInventoryChanged);
         SceneManager.sceneUnloaded += OnSceneUnloaded;
     }
@@ -53,6 +55,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
     {
         FragmentCollection.OnChanged -= MarkDirty;
         MapFog.Changed -= MarkDirty;
+        SupplyCrate.Changed -= MarkDirty;
         EventBus.Unsubscribe<InventoryChangedEvent>(OnInventoryChanged);
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         base.OnDestroy();
@@ -102,6 +105,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         SaveManager.Instance.DeleteSave();
         FragmentCollection.Clear();
         MapFog.Clear();
+        SupplyCrate.ClearSaved();    // 상자도 처음 내용물로 다시 찬다
         if (InventoryManager.Instance != null) InventoryManager.Instance.Clear();
         TutorialGuide.ResetDone();   // 새로 시작하면 안내창이 다시 뜬다
 #if DEMO_BUILD
@@ -118,6 +122,7 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
         var state = new State();
         foreach (string id in FragmentCollection.Ids) state.fragments.Add(id);
         state.fog = MapFog.ExploredCount > 0 ? MapFog.Encode() : "";
+        state.crates = SupplyCrate.Export();
         return JsonUtility.ToJson(state);
     }
 
@@ -128,5 +133,6 @@ public class ProgressSaver : MonoSingleton<ProgressSaver>, ISavable
 
         FragmentCollection.SetAll(state.fragments);
         MapFog.Decode(state.fog);
+        SupplyCrate.Import(state.crates);
     }
 }
