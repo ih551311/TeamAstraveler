@@ -111,12 +111,17 @@ public class FirstPersonView : MonoBehaviour
             && !inside)                                             // 기지 안에서는 3인칭 고정
             preferFirstPerson = !preferFirstPerson;
 
-        bool want = preferFirstPerson && !inside;
-        if (want != IsFirstPerson || inside != insideApplied) Apply(want);
     }
 
     private void LateUpdate()
     {
+        // 시점은 여기서 바꾼다 (정문 BaseGate가 Update에서 어두워지는 연출을 먼저 시작하도록)
+        // 정문을 지나 화면이 어두워지는 중이면, 다 까매질 때까지 기다렸다가 바꾼다
+        bool inside = Inside;
+        bool want = preferFirstPerson && !inside;
+        bool zoneChanged = inside != insideApplied;
+        if ((want != IsFirstPerson || zoneChanged) && !(zoneChanged && GateFade.Darkening)) Apply(want);
+
         if (!IsFirstPerson || head == null) return;
 
         // 눈 위치: 머리 뼈에서 조금 위, 카메라가 보는 쪽으로 조금 앞 (머리 속이 보이지 않게)

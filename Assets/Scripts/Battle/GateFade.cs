@@ -16,6 +16,10 @@ public class GateFade : MonoBehaviour
 
     private CanvasGroup group;
     private Coroutine running;
+    private bool darkening;
+
+    /// <summary>지금 화면이 어두워지는 중인가 (아직 다 까매지지 않았다). 이 동안에는 시점을 바꾸지 않는다</summary>
+    public static bool Darkening => instance != null && instance.darkening;
 
     public static void Play()
     {
@@ -56,9 +60,12 @@ public class GateFade : MonoBehaviour
 
     private IEnumerator Fade()
     {
+        darkening = true;
         float t = 0f;
         while (t < FadeIn) { t += Time.unscaledDeltaTime; group.alpha = Mathf.Clamp01(t / FadeIn); yield return null; }
         group.alpha = 1f;
+        yield return null;   // 까만 화면이 한 번 그려진 뒤에 시점이 바뀌게
+        darkening = false;
 
         yield return new WaitForSecondsRealtime(Hold);
 

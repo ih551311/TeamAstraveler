@@ -26,6 +26,7 @@ public class BaseGate : MonoBehaviour
     [SerializeField] private Color openColor = new Color(0.25f, 1f, 0.4f);
 
     private Transform player;
+    private BaseInteriorZone zone;
     private Vector3 leftClosedPos, rightClosedPos;
     private bool wantOpen;
     private float progress;            // 0 닫힘 ~ 1 열림
@@ -60,9 +61,11 @@ public class BaseGate : MonoBehaviour
             if (!wantOpen && d <= openDistance) wantOpen = true;
             else if (wantOpen && d >= closeDistance) wantOpen = false;
 
-            // 문이 열린 상태로 문틈을 가로지르면(안 -> 밖, 밖 -> 안) 잠깐 어두워지는 연출을 한다
+            // 문이 열린 상태로 기지 안팎 선을 넘으면(안 -> 밖, 밖 -> 안) 잠깐 어두워지는 연출을 한다
+            // 시점(1인칭/3인칭)이 바뀌는 선과 같은 선을 써서, 어두워지기 전에 다음 화면이 미리 보이지 않게 한다
             Vector3 local = transform.InverseTransformPoint(player.position);
-            int side = local.z >= 0f ? 1 : -1;
+            if (zone == null) zone = FindFirstObjectByType<BaseInteriorZone>();
+            int side = zone != null ? (zone.ContainsCompound(player.position) ? -1 : 1) : (local.z >= 0f ? 1 : -1);
             if (lastSide != 0 && side != lastSide && progress > 0.5f && Mathf.Abs(local.x) < openOffset && !LoadingScreen.IsLoading)
             {
                 GateFade.Play();
