@@ -23,12 +23,15 @@ public class FirstPersonView : MonoBehaviour
     [SerializeField] private float fieldOfView = 60f;
     [Tooltip("1인칭에서 손에 든 무기를 이 비율로 줄여서 화면을 덜 가리게 한다 (1이면 그대로)")]
     [SerializeField] private float weaponScale = 0.6f;
+    [Tooltip("시점이 바뀔 때 카메라가 옮겨 가는 시간(초). 0이면 바로 바뀐다")]
+    [SerializeField] private float switchTime = 0.4f;
 
     /// <summary>지금 1인칭인가</summary>
     public static bool IsFirstPerson { get; private set; }
 
     private ThirdPersonCamera orbit;
     private Camera cam;
+    private CameraBlend blend;
     private ShoulderCameraOffset shoulder;
     private GravityPlayerController controller;
     private Transform head;
@@ -56,6 +59,7 @@ public class FirstPersonView : MonoBehaviour
         {
             cam = orbit.GetComponent<Camera>();
             shoulder = orbit.GetComponent<ShoulderCameraOffset>();
+            if (cam != null) blend = orbit.gameObject.AddComponent<CameraBlend>();
         }
 
         // 머리 뼈와 몸 전체(무기는 빼고)
@@ -122,6 +126,9 @@ public class FirstPersonView : MonoBehaviour
 
     private void Apply(bool firstPerson)
     {
+        // 처음 한 번은 그대로 두고, 그 뒤로 바뀔 때는 카메라가 부드럽게 옮겨 간다
+        if (applied && blend != null) blend.Begin(switchTime, firstPerson ? fieldOfView : thirdFov);
+
         IsFirstPerson = firstPerson;
         insideApplied = Inside;
         applied = true;
