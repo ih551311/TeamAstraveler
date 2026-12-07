@@ -45,6 +45,9 @@ public class BattleEnemy : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private float deathLingerTime = 1.6f;
 
+    /// <summary>무리 습격으로 나온 적인가 (이 적을 잡아도 또 무리를 부르지 않는다)</summary>
+    [NonSerialized] public bool fromHorde;
+
     public static event Action<BattleEnemy> Died;
     public static int AliveCount { get; private set; }
 

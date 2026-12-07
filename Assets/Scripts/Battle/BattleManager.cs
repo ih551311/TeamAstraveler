@@ -31,6 +31,18 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private float respawnInterval = 8f;
     [SerializeField] private int randomSeed = 7;
 
+    [Header("적 무리 습격 (적을 잡으면 가끔 무리가 몰려온다)")]
+    [Tooltip("적 하나를 잡았을 때 무리가 몰려올 확률. 0.2면 다섯 번에 한 번")]
+    [Range(0f, 1f)] [SerializeField] private float hordeChance = 0.2f;
+    [SerializeField] private int hordeSize = 4;
+    [Tooltip("적을 잡고 이 시간(초) 뒤에 몰려온다")]
+    [SerializeField] private float hordeDelay = 1.5f;
+    [Tooltip("플레이어에서 이 거리 사이의 둘레에 나타난다 (적이 알아채는 거리 65보다 가까워야 바로 쫓아온다)")]
+    [SerializeField] private float hordeMinDistance = 30f;
+    [SerializeField] private float hordeMaxDistance = 50f;
+    [Tooltip("무리로 나온 적이 플레이어에게서 이보다 멀어지면 치운다")]
+    [SerializeField] private float hordeDespawnDistance = 300f;
+
     [Header("우주 재료 (문을 여는 데 쓴다)")]
     [Tooltip("화면에 개수를 보여 줄 재료의 id. 재료는 적을 잡을 때만 떨어진다(바닥에 그냥 놓인 재료는 없다)")]
     [SerializeField] private string[] materialItemIds = { "MAT_001", "MAT_002", "MAT_003", "MAT_004", "MAT_005", "MAT_006", "MAT_007", "MAT_008", "MAT_009", "MAT_010" };
@@ -49,6 +61,10 @@ public class BattleManager : MonoBehaviour
 
     private OxygenSystem oxygenSystem;
     private bool InBase => oxygenSystem != null && oxygenSystem.IsInCompound;
+
+    private BaseInteriorZone baseZone;
+    private bool hordeRunning;
+    private readonly List<BattleEnemy> hordeEnemies = new List<BattleEnemy>();
 
     private int kills;
     private float noticeTimer;
@@ -119,6 +135,7 @@ public class BattleManager : MonoBehaviour
 
         // 산소 경고 글자는 기지의 OxygenNotice가 띄운다
         oxygenSystem = FindFirstObjectByType<OxygenSystem>();
+        baseZone = FindFirstObjectByType<BaseInteriorZone>();
 
         if (deathPanel != null) deathPanel.SetActive(false);
         if (noticeText != null) noticeText.gameObject.SetActive(false);
@@ -147,6 +164,7 @@ public class BattleManager : MonoBehaviour
         if (respawnTimer >= respawnInterval)
         {
             respawnTimer = 0f;
+            CleanupHorde();
             if (BattleEnemy.AliveCount < maxAlive && BattlePlayer.Instance != null && !BattlePlayer.Instance.IsDead)
                 SpawnOne(RandomFarPosition(BattlePlayer.Instance.transform.position, 40f));
         }
@@ -201,7 +219,7 @@ public class BattleManager : MonoBehaviour
         return arenaCenter;
     }
 
-    private void SpawnOne(Vector3 position)
+    private BattleEnemy SpawnOne(Vector3 position)
     {
         GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
 
@@ -209,7 +227,82 @@ public class BattleManager : MonoBehaviour
         if (Physics.Raycast(new Vector3(position.x, position.y + 300f, position.z), Vector3.down, out RaycastHit hit, 700f, ~0, QueryTriggerInteraction.Ignore))
             position = hit.point;
 
-        Instantiate(prefab, position + Vector3.up * 1f, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+        GameObject go = Instantiate(prefab, position + Vector3.up * 1f, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+        return go.GetComponent<BattleEnemy>();
+    }
+
+    // ===================== 적 무리 습격 =====================
+
+    private bool CanHorde()
+    {
+        BattlePlayer player = BattlePlayer.Instance;
+        return player != null && !player.IsDead && !InBase && enemyPrefabs != null && enemyPrefabs.Length > 0;
+    }
+
+    // 적을 잡은 뒤 잠깐 조용하다가, 플레이어 둘레에서 한 마리씩 나타나 몰려온다
+    private System.Collections.IEnumerator Horde()
+    {
+        hordeRunning = true;
+        yield return new WaitForSeconds(hordeDelay);
+
+        if (CanHorde()) ShowNotice("…무언가 몰려온다", 3f);
+
+        for (int i = 0; i < hordeSize && CanHorde(); i++)
+        {
+            if (TryHordePosition(BattlePlayer.Instance.transform.position, out Vector3 position))
+            {
+                BattleEnemy enemy = SpawnOne(position);
+                if (enemy != null)
+                {
+                    enemy.fromHorde = true;
+                    hordeEnemies.Add(enemy);
+                }
+            }
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        hordeRunning = false;
+    }
+
+    // 플레이어 둘레의 고리에서 설 수 있는 땅을 찾는다 (기지 담장 안, 가파른 곳, 바위 속은 피한다)
+    private bool TryHordePosition(Vector3 center, out Vector3 position)
+    {
+        for (int tries = 0; tries < 12; tries++)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float distance = Random.Range(hordeMinDistance, hordeMaxDistance);
+            Vector3 top = center + new Vector3(Mathf.Cos(angle) * distance, 300f, Mathf.Sin(angle) * distance);
+
+            if (!Physics.Raycast(top, Vector3.down, out RaycastHit hit, 700f, ~0, QueryTriggerInteraction.Ignore)) continue;
+            if (hit.normal.y < 0.8f) continue;
+            if (hit.collider.GetComponentInParent<BattleEnemy>() != null) continue;
+            if (baseZone != null && baseZone.ContainsCompound(hit.point)) continue;
+            if (Physics.CheckSphere(hit.point + Vector3.up * 9f, 6f, ~0, QueryTriggerInteraction.Ignore)) continue;
+
+            position = hit.point;
+            return true;
+        }
+
+        position = center;
+        return false;
+    }
+
+    // 무리로 나온 적은 스포너가 관리하지 않으니, 플레이어가 멀리 달아나면 여기서 치운다
+    private void CleanupHorde()
+    {
+        hordeEnemies.RemoveAll(e => e == null);
+        BattlePlayer player = BattlePlayer.Instance;
+        if (player == null) return;
+
+        for (int i = hordeEnemies.Count - 1; i >= 0; i--)
+        {
+            Vector3 diff = hordeEnemies[i].transform.position - player.transform.position;
+            diff.y = 0f;
+            if (diff.magnitude <= hordeDespawnDistance) continue;
+
+            Destroy(hordeEnemies[i].gameObject);
+            hordeEnemies.RemoveAt(i);
+        }
     }
 
     // ===================== 이벤트 =====================
@@ -218,6 +311,10 @@ public class BattleManager : MonoBehaviour
     {
         kills++;
         RefreshHud();
+
+        // 무리로 나온 적을 잡았을 때는 또 부르지 않는다 (끝없이 불어나지 않게)
+        if (!enemy.fromHorde && !hordeRunning && CanHorde() && Random.value < hordeChance)
+            StartCoroutine(Horde());
     }
 
     private void OnResourceCollected(string itemId, int amount)
